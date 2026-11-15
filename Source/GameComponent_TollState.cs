@@ -29,9 +29,9 @@ namespace RimToll
 		private int nextId = 1;
 		private int totalCollected;
 		private int lastRecruitOfferTick = -999999;
+		private bool barrierNoticeDone;
 
 		private const int RecruitOfferCooldown = 15 * 60000;
-		private const int BarrierHoldTicks = 900;
 		private const int GateWaitTicks = 7500;
 		private const int ForceWaitTicks = 3000;
 		private const int GateCheckInterval = 15;
@@ -47,6 +47,34 @@ namespace RimToll
 		{
 			base.FinalizeInit();
 			Instance = this;
+		}
+
+		public override void StartedNewGame()
+		{
+			base.StartedNewGame();
+			barrierNoticeDone = true;
+		}
+
+		public override void LoadedGame()
+		{
+			base.LoadedGame();
+			if (barrierNoticeDone) return;
+			barrierNoticeDone = true;
+			var posts = new List<Thing>();
+			List<Map> maps = Find.Maps;
+			for (int i = 0; i < maps.Count; i++)
+			{
+				if (!maps[i].IsPlayerHome) continue;
+				List<Thing> booths = maps[i].listerThings.ThingsOfDef(RimTollDefOf.RimToll_TollBooth);
+				for (int j = 0; j < booths.Count; j++)
+				{
+					if (booths[j] is Buildings.Building_TollBooth booth && booth.Spawned && booth.SwitchedOn && !booth.HasBarrier) posts.Add(booth);
+				}
+			}
+			if (posts.Count == 0) return;
+			Find.LetterStack.ReceiveLetter("RimToll.LetterBarrierLabel".Translate(),
+				"RimToll.LetterBarrierText".Translate((int)Buildings.Building_TollLogBarrier.LinkRange),
+				LetterDefOf.NeutralEvent, new LookTargets(posts));
 		}
 
 		public TollCase GetCase(int id)
@@ -540,7 +568,7 @@ namespace RimToll
 			}
 			Messages.Message("RimToll.MessageRecruited".Translate(joiner.LabelShortCap, days),
 				new LookTargets(joiner), MessageTypeDefOf.PositiveEvent);
-			if (!c.isBeggars) c.gate = TollUtility.OpenBarriers(c, BarrierHoldTicks);
+			if (!c.isBeggars) c.gate = TollUtility.OpenBarriers(c);
 			CancelCase(c);
 		}
 
@@ -580,7 +608,7 @@ namespace RimToll
 			ArmyOutcome(c, crossed: true, targetDelta: -15, armyDelta: 8);
 			if (!c.isArmy) Thank(c);
 			ForgedSlipsThrough(c);
-			c.gate = TollUtility.OpenBarriers(c, BarrierHoldTicks);
+			c.gate = TollUtility.OpenBarriers(c);
 			CancelCase(c);
 		}
 
@@ -779,7 +807,7 @@ namespace RimToll
 			}
 			ArmyOutcome(c, crossed: true, targetDelta: -8, armyDelta: 0);
 			ForgedSlipsThrough(c);
-			c.gate = TollUtility.OpenBarriers(c, BarrierHoldTicks);
+			c.gate = TollUtility.OpenBarriers(c);
 			CancelCase(c);
 		}
 
@@ -900,6 +928,7 @@ namespace RimToll
 			Scribe_Values.Look(ref nextId, "nextId", 1);
 			Scribe_Values.Look(ref totalCollected, "totalCollected");
 			Scribe_Values.Look(ref lastRecruitOfferTick, "lastRecruitOfferTick", -999999);
+			Scribe_Values.Look(ref barrierNoticeDone, "barrierNoticeDone");
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
 				if (cases == null) cases = new List<TollCase>();

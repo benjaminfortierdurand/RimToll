@@ -12,7 +12,7 @@ namespace RimToll
 		public Alert_TollPostNoBarrier()
 		{
 			defaultLabel = "RimToll.AlertNoBarrier".Translate();
-			defaultExplanation = "RimToll.AlertNoBarrierDesc".Translate((int)Building_TollBarrier.LinkRange);
+			defaultExplanation = "RimToll.AlertNoBarrierDesc".Translate((int)Building_TollLogBarrier.LinkRange);
 			defaultPriority = AlertPriority.Medium;
 		}
 

@@ -67,17 +67,9 @@ namespace RimToll
 		private const int EdgeStrip = 10;
 		private const int PathWarningKey = 77120431;
 
-		private static readonly FieldInfo TravelDestField =
-			typeof(LordJob_TravelAndExit).GetField("travelDest", BindingFlags.NonPublic | BindingFlags.Instance);
-
 		public static Building BoothFor(Lord lord)
 		{
-			IntVec3 dest = IntVec3.Invalid;
-			if (lord.LordJob is LordJob_TravelAndExit travel && TravelDestField != null)
-			{
-				dest = (IntVec3)TravelDestField.GetValue(travel);
-			}
-			return NearestBooth(lord.Map, lord.ownedPawns[0].Position, dest, lord.ownedPawns[0]);
+			return NearestBooth(lord.Map, lord.ownedPawns[0].Position, OriginalDest(lord), lord.ownedPawns[0]);
 		}
 
 		private static List<IntVec3> WalkedPath(Map map, IntVec3 from, IntVec3 to, Pawn walker)
@@ -155,7 +147,7 @@ namespace RimToll
 			if (post == null || !post.Spawned) return list;
 			List<Building> barriers = LinkedBarriers(post);
 			if (barriers.Count == 0) return list;
-			float maxSq = Building_TollBarrier.LinkRange * Building_TollBarrier.LinkRange;
+			float maxSq = Building_TollLogBarrier.LinkRange * Building_TollLogBarrier.LinkRange;
 			List<Thing> posts = post.Map.listerThings.ThingsOfDef(RimTollDefOf.RimToll_TollBooth);
 			for (int i = 0; i < posts.Count; i++)
 			{
@@ -173,7 +165,7 @@ namespace RimToll
 		public static bool PostsOnBothSides(Building barrier)
 		{
 			if (barrier == null || !barrier.Spawned) return false;
-			float maxSq = Building_TollBarrier.LinkRange * Building_TollBarrier.LinkRange;
+			float maxSq = Building_TollLogBarrier.LinkRange * Building_TollLogBarrier.LinkRange;
 			bool low = false;
 			bool high = false;
 			List<Thing> posts = barrier.Map.listerThings.ThingsOfDef(RimTollDefOf.RimToll_TollBooth);
@@ -194,7 +186,7 @@ namespace RimToll
 			if (barrier == null) return best;
 			int side = SideOf(barrier, from);
 			if (side == 0 || SideOf(barrier, best.Position) == side) return best;
-			float maxSq = Building_TollBarrier.LinkRange * Building_TollBarrier.LinkRange;
+			float maxSq = Building_TollLogBarrier.LinkRange * Building_TollLogBarrier.LinkRange;
 			Building pick = best;
 			float pickDist = float.MaxValue;
 			for (int i = 0; i < stopping.Count; i++)
@@ -688,7 +680,7 @@ namespace RimToll
 		public static bool BoothInRange(Building barrier)
 		{
 			if (!barrier.Spawned) return false;
-			float maxSq = Building_TollBarrier.LinkRange * Building_TollBarrier.LinkRange;
+			float maxSq = Building_TollLogBarrier.LinkRange * Building_TollLogBarrier.LinkRange;
 			List<Thing> booths = barrier.Map.listerThings.ThingsOfDef(RimTollDefOf.RimToll_TollBooth);
 			for (int i = 0; i < booths.Count; i++)
 			{
@@ -701,12 +693,12 @@ namespace RimToll
 		{
 			var list = new List<Building>();
 			if (booth == null || !booth.Spawned) return list;
-			float maxSq = Building_TollBarrier.LinkRange * Building_TollBarrier.LinkRange;
+			float maxSq = Building_TollLogBarrier.LinkRange * Building_TollLogBarrier.LinkRange;
 			List<Building> all = booth.Map.listerBuildings.allBuildingsColonist;
 			for (int i = 0; i < all.Count; i++)
 			{
 				Building b = all[i];
-				if (!(b is Building_TollBarrier) && !(b is Building_TollLogBarrier)) continue;
+				if (!(b is Building_TollLogBarrier)) continue;
 				if (b.Spawned && b.Position.DistanceToSquared(booth.Position) <= maxSq) list.Add(b);
 			}
 			return list;
@@ -729,13 +721,9 @@ namespace RimToll
 			return best;
 		}
 
-		public static Building_TollLogBarrier OpenBarriers(TollCase c, int ticks)
+		public static Building_TollLogBarrier OpenBarriers(TollCase c)
 		{
 			List<Building> linked = LinkedBarriers(c.booth);
-			for (int i = 0; i < linked.Count; i++)
-			{
-				if (linked[i] is Building_TollBarrier lifting) lifting.RaiseFor(ticks);
-			}
 			if (!c.LordAlive) return null;
 			Building_TollLogBarrier log = GateOnWay(c, linked, out IntVec3 from);
 			if (log == null) return null;

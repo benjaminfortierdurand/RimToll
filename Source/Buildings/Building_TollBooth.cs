@@ -15,6 +15,7 @@ namespace RimToll.Buildings
 		public const int LayerWays = 1;
 
 		private const int BarrierCheckInterval = 120;
+		private const int WaysCountInterval = 250;
 		private const int TwinCheckInterval = 60;
 		private const int ZoneRenderQueue = 3650;
 		private const int EdgeDepth = 10;
@@ -31,6 +32,9 @@ namespace RimToll.Buildings
 
 		private int barrierCheckTick = -9999;
 		private int toggledFrame = -1;
+		private int waysCountTick = -9999;
+		private int waysMarked = -1;
+		private int waysCount;
 		private bool hasBarrier;
 		private CellBoolDrawer stopDrawer;
 		private CellBoolDrawer waysDrawer;
@@ -71,8 +75,16 @@ namespace RimToll.Buildings
 		{
 			get
 			{
-				int count = Spawned ? TollUtility.WayCells(Map, this).Count : 0;
-				return count > 0 ? "RimToll.WaysMarked".Translate(count).ToString() : "RimToll.WaysNone".Translate().ToString();
+				if (!Spawned || !HasWays) return "RimToll.WaysNone".Translate().ToString();
+				int now = Find.TickManager.TicksGame;
+				int marked = ways.TrueCount;
+				if (marked != waysMarked || now - waysCountTick >= WaysCountInterval || now < waysCountTick)
+				{
+					waysMarked = marked;
+					waysCountTick = now;
+					waysCount = TollUtility.WayCells(Map, this).Count;
+				}
+				return waysCount > 0 ? "RimToll.WaysMarked".Translate(waysCount).ToString() : "RimToll.WaysNone".Translate().ToString();
 			}
 		}
 
@@ -328,13 +340,13 @@ namespace RimToll.Buildings
 			string s = base.GetInspectString();
 			if (!s.NullOrEmpty()) s += "\n";
 			s += active ? "RimToll.BoothActive".Translate() : "RimToll.BoothSuspended".Translate();
-			if (active && !HasBarrier) s += "\n" + "RimToll.BoothNoBarrier".Translate((int)Building_TollBarrier.LinkRange);
+			if (active && !HasBarrier) s += "\n" + "RimToll.BoothNoBarrier".Translate((int)Building_TollLogBarrier.LinkRange);
 			GameComponent_TollState comp = GameComponent_TollState.Instance;
 			if (comp != null) s += "\n" + "RimToll.BoothCollected".Translate(comp.TotalCollected);
 			if (markerHidden) s += "\n" + "RimToll.MarkerHidden".Translate();
 			if (Spawned)
 			{
-				s += "\n" + StopLabel;
+				if (Active) s += "\n" + StopLabel;
 				s += "\n" + WaysLabel;
 				if (Twins.Count > 0) s += "\n" + "RimToll.BoothPaired".Translate();
 			}

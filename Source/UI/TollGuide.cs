@@ -228,7 +228,7 @@ namespace RimToll.UI
 			List<Thing> barriers = Barriers(map);
 			return new List<GuideCheck>
 			{
-				new GuideCheck("RimToll.Guide.BarrierLinked".Translate((int)Building_TollBarrier.LinkRange), posts.Count > 0 && posts.All(p => p.HasBarrier), GuideLine.Required),
+				new GuideCheck("RimToll.Guide.BarrierLinked".Translate((int)Building_TollLogBarrier.LinkRange), posts.Count > 0 && posts.All(p => p.HasBarrier), GuideLine.Required),
 				new GuideCheck(L("BarrierEnds"), barriers.Count > 0 && barriers.All(EndsClosed), GuideLine.Optional),
 				new GuideCheck(L("BarrierBothSides"), barriers.Count > 0 && barriers.All(b => TollUtility.PostsOnBothSides(b as Building)), GuideLine.Optional),
 			};
@@ -281,7 +281,7 @@ namespace RimToll.UI
 			TraverseParms walk = TraverseParms.For(TraverseMode.PassDoors, Danger.Some);
 			lines.Add(new GuideCheck(L("PostPlaced"), posts.Count > 0, GuideLine.Problem));
 			lines.Add(new GuideCheck(L("PostOn"), posts.Any(p => p.SwitchedOn), GuideLine.Problem));
-			lines.Add(new GuideCheck("RimToll.Guide.BarrierLinked".Translate((int)Building_TollBarrier.LinkRange), posts.Count > 0 && posts.All(p => p.HasBarrier), GuideLine.Problem));
+			lines.Add(new GuideCheck("RimToll.Guide.BarrierLinked".Translate((int)Building_TollLogBarrier.LinkRange), posts.Count > 0 && posts.All(p => p.HasBarrier), GuideLine.Problem));
 			lines.Add(new GuideCheck(L("DiagReach"), posts.Any(p => map.reachability.CanReachMapEdge(p.Position, walk)), GuideLine.Problem));
 			lines.Add(new GuideCheck(L("DiagKinds"), s.tollTravelers || s.tollVisitors || s.tollTraders || s.tollBeggars, GuideLine.Problem));
 			if (posts.Any(p => p.Watch != Building_TollBooth.WatchWholeMap)) lines.Add(new GuideCheck(L("DiagTerritory"), true, GuideLine.Info));

@@ -34,8 +34,6 @@ namespace RimToll.Buildings
 		private int handled;
 		private Material coneMat;
 
-		public bool Toppled => toppled;
-
 		public IntVec3 StartCell => !LogAside ? EndCell(false) : (toppled ? EndCell(true) : StandCell(true));
 
 		protected override string Noun => "Cones";

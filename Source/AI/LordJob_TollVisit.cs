@@ -8,7 +8,6 @@ namespace RimToll.AI
 {
 	public class LordJob_TollVisit : LordJob
 	{
-		public const string MemoPaid = "RimToll_Paid";
 		public const string MemoAborted = "RimToll_Aborted";
 		public const string MemoTurnBack = "RimToll_TurnBack";
 
@@ -58,12 +57,6 @@ namespace RimToll.AI
 			arrive.AddTrigger(new Trigger_TicksPassed(5000));
 			arrive.AddPostAction(new TransitionAction_EndAllJobs());
 			graph.AddTransition(arrive);
-
-			var paid = new Transition(pay, leave);
-			paid.AddTrigger(new Trigger_Memo(MemoPaid));
-			paid.AddPreAction(new TransitionAction_EnsureHaveExitDestination());
-			paid.AddPostAction(new TransitionAction_EndAllJobs());
-			graph.AddTransition(paid);
 
 			var aborted = new Transition(pay, leave);
 			aborted.AddSources(travelSub.lordToils);

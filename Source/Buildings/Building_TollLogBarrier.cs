@@ -11,6 +11,8 @@ namespace RimToll.Buildings
 {
 	public class Building_TollLogBarrier : Building
 	{
+		public const float LinkRange = 12f;
+
 		private const int LiftTicks = 35;
 		protected const int HoldTicks = 120;
 		private const int MaxOpenTicks = 1500;
@@ -446,7 +448,10 @@ namespace RimToll.Buildings
 			if (p.DevelopmentalStage != DevelopmentalStage.Adult && p.DevelopmentalStage != DevelopmentalStage.Child) return false;
 			if (p.health?.capacities == null || !p.health.capacities.CapableOf(PawnCapacityDefOf.Manipulation)) return false;
 			Job cur = p.CurJob;
-			if (cur != null && (cur.playerForced || !cur.def.playerInterruptible)) return false;
+			if (cur != null && (cur.playerForced || !cur.def.playerInterruptible || !cur.def.casualInterruptible)) return false;
+			if (cur != null && cur.bill is Bill_Medical) return false;
+			if (p.carryTracker?.CarriedThing is Pawn) return false;
+			if (p.Faction == Faction.OfPlayer && p.GetLord() != null) return false;
 			return p.CanReach(this, PathEndMode.Touch, Danger.Some);
 		}
 
@@ -557,7 +562,7 @@ namespace RimToll.Buildings
 			if (!s.NullOrEmpty()) s += "\n";
 			s += TollUtility.BoothInRange(this)
 				? "RimToll.BarrierLinked".Translate()
-				: "RimToll.BarrierUnlinked".Translate((int)Building_TollBarrier.LinkRange);
+				: "RimToll.BarrierUnlinked".Translate((int)LinkRange);
 			if (!Settled && !HandlerBusy()) s += "\n" + ("RimToll." + Noun + "Waiting").Translate();
 			return s;
 		}

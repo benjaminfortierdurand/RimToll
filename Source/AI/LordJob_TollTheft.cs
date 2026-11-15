@@ -84,7 +84,8 @@ namespace RimToll.AI
 					}
 				}
 
-				if (p.mindState.duty != null && p.mindState.duty.def == want) continue;
+				PawnDuty duty = p.mindState.duty;
+				if (duty != null && duty.def == want && (want != DutyDefOf.TravelOrWait || duty.focus.Thing == focus.Thing)) continue;
 				p.mindState.duty = focus.IsValid ? new PawnDuty(want, focus) : new PawnDuty(want);
 				p.jobs?.EndCurrentJob(JobCondition.InterruptForced);
 			}

@@ -25,7 +25,9 @@ namespace RimToll
 				&& !RCellFinder.TryFindRandomPawnEntryCell(out entry, map, CellFinder.EdgeRoadChance_Neutral)) return false;
 			Building booth = TollUtility.NearestBooth(map, entry);
 			if (booth == null) return false;
-			if (!RCellFinder.TryFindTravelDestFrom(entry, map, out IntVec3 dest)) return false;
+			bool passing = RCellFinder.TryFindTravelDestFrom(entry, map, out IntVec3 dest);
+			IntVec3 chill = IntVec3.Invalid;
+			if (!passing && !RCellFinder.TryFindRandomSpotJustOutsideColony(entry, map, out chill)) return false;
 
 			var groupParms = new PawnGroupMakerParms
 			{
@@ -51,7 +53,8 @@ namespace RimToll
 			Lord lord;
 			try
 			{
-				lord = LordMaker.MakeNewLord(cover, new LordJob_TravelAndExit(dest), map, band);
+				LordJob job = passing ? (LordJob)new LordJob_TravelAndExit(dest) : new LordJob_VisitColony(cover, chill);
+				lord = LordMaker.MakeNewLord(cover, job, map, band);
 			}
 			finally
 			{

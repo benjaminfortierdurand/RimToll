@@ -44,7 +44,7 @@
   </ThingDef>
 
   <ThingDef Name="RimToll_BarrierBase" ParentName="BuildingBase" Abstract="True">
-    <thingClass>RimToll.Buildings.Building_TollBarrier</thingClass>
+    <thingClass>RimToll.Buildings.Building_TollLogBarrier</thingClass>
     <drawerType>RealtimeOnly</drawerType>
     <tickerType>Normal</tickerType>
     <category>Building</category>
