@@ -46,7 +46,7 @@ namespace RimToll.HarmonyPatches
 				GameComponent_TollState.Instance?.QueueOpen(__result);
 				return;
 			}
-			Building booth = TollUtility.NearestBooth(map, __result.ownedPawns[0].Position);
+			Building booth = TollUtility.BoothFor(__result);
 			if (booth == null) return;
 			GameComponent_TollState.Instance?.Open(__result, booth);
 		}

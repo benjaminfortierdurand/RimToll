@@ -46,6 +46,7 @@ namespace RimToll.Jobs
 				lord.ReceiveMemo(LordJob_TollVisit.MemoAborted);
 				return;
 			}
+			if (c.state != TollCase.Paying) return;
 			List<Thing> payment = TollUtility.TakePayment(lord.ownedPawns, c.amount, c.payInKind);
 			int shortfall = c.amount;
 			for (int i = 0; i < payment.Count; i++)

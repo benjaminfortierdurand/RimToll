@@ -50,6 +50,10 @@ namespace RimToll
 			l.CheckboxLabeled("RimToll.Settings.RequireOfficer".Translate(), ref Settings.requireOfficer,
 				"RimToll.Settings.RequireOfficerTip".Translate());
 			l.GapLine();
+			if (l.ButtonText("RimToll.Settings.OpenGuide".Translate()))
+			{
+				UI.Window_TollGuide.Open();
+			}
 			if (l.ButtonText("RimToll.Settings.Reset".Translate()))
 			{
 				Settings.ResetToDefaults();

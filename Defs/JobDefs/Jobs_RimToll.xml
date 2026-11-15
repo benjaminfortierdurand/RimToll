@@ -18,4 +18,22 @@
     <playerInterruptible>true</playerInterruptible>
   </JobDef>
 
+  <JobDef>
+    <defName>RimToll_MoveLog</defName>
+    <driverClass>RimToll.Jobs.JobDriver_MoveLog</driverClass>
+    <reportString>moving the toll log.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
+  <JobDef>
+    <defName>RimToll_MoveCones</defName>
+    <driverClass>RimToll.Jobs.JobDriver_MoveCones</driverClass>
+    <reportString>moving the toll cones.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
 </Defs>

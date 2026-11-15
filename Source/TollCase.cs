@@ -34,6 +34,9 @@ namespace RimToll
 		public int demandLevel;
 		public float fear;
 		public int deadlineTick;
+		public Buildings.Building_TollLogBarrier gate;
+		public int gateDeadline;
+		public bool forced;
 
 		public bool LordAlive => lord != null && lord.ownedPawns.Count > 0;
 
@@ -66,6 +69,9 @@ namespace RimToll
 			Scribe_Values.Look(ref demandLevel, "demandLevel");
 			Scribe_Values.Look(ref fear, "fear");
 			Scribe_Values.Look(ref deadlineTick, "deadlineTick");
+			Scribe_References.Look(ref gate, "gate");
+			Scribe_Values.Look(ref gateDeadline, "gateDeadline");
+			Scribe_Values.Look(ref forced, "forced");
 			if (Scribe.mode == LoadSaveMode.PostLoadInit && stamps == null) stamps = new List<TollStampMark>();
 		}
 	}

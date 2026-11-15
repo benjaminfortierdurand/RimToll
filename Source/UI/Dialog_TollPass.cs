@@ -64,8 +64,23 @@ namespace RimToll.UI
 		{
 			this.caseId = caseId;
 			forcePause = true;
-			absorbInputAroundWindow = true;
+			absorbInputAroundWindow = false;
+			preventCameraMotion = false;
+			draggable = true;
 			doCloseX = true;
+		}
+
+		private void LookAtGroup(TollCase c)
+		{
+			if (!c.LordAlive) return;
+			Pawn focus = c.payer != null && c.payer.Spawned ? c.payer : c.lord.ownedPawns[0];
+			CameraJumper.TryJump(focus);
+			Find.Selector.ClearSelection();
+			for (int i = 0; i < c.lord.ownedPawns.Count; i++)
+			{
+				Pawn p = c.lord.ownedPawns[i];
+				if (p.Spawned) Find.Selector.Select(p, playSound: false, forceDesignatorDeselect: false);
+			}
 		}
 
 		public static void OpenFor(int caseId)
@@ -97,6 +112,15 @@ namespace RimToll.UI
 			float notesH = lines.Length > 0 ? lines.Length * NoteLineH + 8f : 0f;
 			Rect sheet = new Rect(inRect.x + 12f, inRect.y + 22f, inRect.width - 24f,
 				inRect.height - toolsH - buttonsH - notesH - 52f);
+
+			Text.Font = GameFont.Tiny;
+			Rect look = new Rect(inRect.x + 12f, inRect.y, 150f, 18f);
+			if (Widgets.ButtonText(look, "RimToll.WindowLookAtGroup".Translate()))
+			{
+				LookAtGroup(c);
+			}
+			TooltipHandler.TipRegion(look, "RimToll.WindowLookAtGroupTip".Translate());
+			Text.Font = GameFont.Small;
 
 			Matrix4x4 matrix = GUI.matrix;
 			Verse.UI.RotateAroundPivot(-1.2f, sheet.center);

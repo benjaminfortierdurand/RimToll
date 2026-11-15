@@ -53,6 +53,8 @@
   <RimToll.MessageNoOfficer>Nobody can reach the toll post.</RimToll.MessageNoOfficer>
   <RimToll.WindowPayInKind>Purse empty: they will pay in goods.</RimToll.WindowPayInKind>
   <RimToll.WindowRecruit>{0} offers {1} days of work instead of paying.</RimToll.WindowRecruit>
+  <RimToll.WindowLookAtGroup>Look at them</RimToll.WindowLookAtGroup>
+  <RimToll.WindowLookAtGroupTip>Jump to the group and select everyone in it, to check names, faces and headcount against the paper. The window stays open and can be dragged out of the way.</RimToll.WindowLookAtGroupTip>
   <RimToll.PassTitle>TRAVEL PASS</RimToll.PassTitle>
   <RimToll.PassHolder>Bearer</RimToll.PassHolder>
   <RimToll.PassCount>Declared party</RimToll.PassCount>
@@ -119,7 +121,97 @@
   <RimToll.GizmoToggleDesc>While the toll is suspended, passing groups are no longer stopped at this post.</RimToll.GizmoToggleDesc>
   <RimToll.GizmoShowMarker>Show marker</RimToll.GizmoShowMarker>
   <RimToll.GizmoShowMarkerDesc>Show or hide the marker. The toll keeps working either way.</RimToll.GizmoShowMarkerDesc>
+  <RimToll.GizmoZones>Toll zones</RimToll.GizmoZones>
+  <RimToll.GizmoZonesDesc>Two things you can paint. Both are optional.\n\nStop area: where travelers get stopped. With nothing painted, travelers are stopped anywhere on the map.\n\nWays in and out: stretches of map edge where travelers come in and leave. A group comes in by one, settles at the post, crosses the barrier and leaves by one on the other side. With nothing marked, the game picks where they come in.\n\nVisitors, traders and beggars always stop, and come in where the game sends them.</RimToll.GizmoZonesDesc>
+  <RimToll.ZonesPaintStop>Stop area: paint</RimToll.ZonesPaintStop>
+  <RimToll.ZonesEraseStop>Stop area: erase</RimToll.ZonesEraseStop>
+  <RimToll.ZonesMarkWays>Ways in and out: mark on the map edge</RimToll.ZonesMarkWays>
+  <RimToll.ZonesEraseWays>Ways in and out: erase</RimToll.ZonesEraseWays>
+  <RimToll.ToolStopAdd>Paint stop area</RimToll.ToolStopAdd>
+  <RimToll.ToolStopAddDesc>Drag over the ground where travelers should be stopped. A group whose way crosses the area, give or take 3 cells, is sent to the post. Shown in ochre.</RimToll.ToolStopAddDesc>
+  <RimToll.ToolStopErase>Erase stop area</RimToll.ToolStopErase>
+  <RimToll.ToolStopEraseDesc>Drag to remove cells from the stop area. With nothing left, travelers are stopped anywhere on the map.</RimToll.ToolStopEraseDesc>
+  <RimToll.ToolWaysAdd>Mark ways in and out</RimToll.ToolWaysAdd>
+  <RimToll.ToolWaysAddDesc>Drag along the map edge, inside the 10 cells where nothing can be built. Travelers come in by a marked stretch and leave by one on the other side of the barrier. Mark several stretches for several ways in and out. Shown in teal.</RimToll.ToolWaysAddDesc>
+  <RimToll.ToolWaysErase>Erase ways in and out</RimToll.ToolWaysErase>
+  <RimToll.ToolWaysEraseDesc>Drag along the map edge to remove marked stretches. With none left, the game picks where travelers come in.</RimToll.ToolWaysEraseDesc>
+  <RimToll.StopEverywhere>Stops travelers: anywhere on the map</RimToll.StopEverywhere>
+  <RimToll.StopPainted>Stops travelers: in the painted stop area ({0} cells)</RimToll.StopPainted>
+  <RimToll.WaysNone>Ways in and out: wherever the game sends them</RimToll.WaysNone>
+  <RimToll.WaysMarked>Ways in and out: {0} cells of map edge marked</RimToll.WaysMarked>
   <RimToll.MarkerHidden>Marker hidden.</RimToll.MarkerHidden>
+  <RimToll.BoothPaired>Shares its switch and zones with another post at the same barrier</RimToll.BoothPaired>
+  <RimToll.BoothNoBarrier>No toll barrier within {0} cells: nobody is stopped here</RimToll.BoothNoBarrier>
+  <RimToll.AlertNoBarrier>Toll post without a barrier</RimToll.AlertNoBarrier>
+  <RimToll.AlertNoBarrierDesc>A toll post only stops travelers if a toll barrier stands within {0} cells of it. Without a log or a row of cones across the road, people walk past and nobody mentions money.\n\nSelect the post and use its build button to place a barrier.</RimToll.AlertNoBarrierDesc>
+  <RimToll.BarrierLinked>Works with the toll post nearby</RimToll.BarrierLinked>
+  <RimToll.BarrierUnlinked>No toll post within {0} cells</RimToll.BarrierUnlinked>
+  <RimToll.GizmoKeepRaised>Keep raised</RimToll.GizmoKeepRaised>
+  <RimToll.GizmoKeepRaisedDesc>Leave the barrier up. Groups still stop and pay at the toll post.</RimToll.GizmoKeepRaisedDesc>
+  <RimToll.GizmoLogAside>Leave the log aside</RimToll.GizmoLogAside>
+  <RimToll.GizmoLogAsideDesc>Have the log carried off the road and left there. Groups still stop and pay at the toll post.</RimToll.GizmoLogAsideDesc>
+  <RimToll.LogWaiting>Waiting for someone to move the log</RimToll.LogWaiting>
+  <RimToll.LogAside>Carry the log aside</RimToll.LogAside>
+  <RimToll.LogBack>Put the log back</RimToll.LogBack>
+  <RimToll.GizmoConesAside>Leave the cones aside</RimToll.GizmoConesAside>
+  <RimToll.GizmoConesAsideDesc>Have the cones stacked at the roadside and left there. Groups still stop and pay at the toll post.</RimToll.GizmoConesAsideDesc>
+  <RimToll.ConesWaiting>Waiting for someone to move the cones</RimToll.ConesWaiting>
+  <RimToll.ConesAside>Stack the cones aside</RimToll.ConesAside>
+  <RimToll.ConesBack>Set the cones out again</RimToll.ConesBack>
+  <RimToll.ConesDown>Knocked over by a group that forced its way through</RimToll.ConesDown>
+
+  <!-- Guide -->
+  <RimToll.Guide.GizmoLabel>Guide</RimToll.Guide.GizmoLabel>
+  <RimToll.Guide.GizmoDesc>Open the toll guide: what to build, what happens when a group arrives, and why nobody is stopping.</RimToll.Guide.GizmoDesc>
+  <RimToll.Guide.Title>Toll guide</RimToll.Guide.Title>
+  <RimToll.Guide.Progress>Your toll: {0} of {1} steps done</RimToll.Guide.Progress>
+  <RimToll.Guide.NoMap>Load a colony to see where your toll stands.</RimToll.Guide.NoMap>
+  <RimToll.Guide.Optional>optional</RimToll.Guide.Optional>
+  <RimToll.Guide.More>More to know</RimToll.Guide.More>
+  <RimToll.Guide.On>on</RimToll.Guide.On>
+  <RimToll.Guide.Off>off</RimToll.Guide.Off>
+  <RimToll.Guide.SettingState>{0}: {1}</RimToll.Guide.SettingState>
+  <RimToll.Guide.PlacePost>Place a toll post</RimToll.Guide.PlacePost>
+  <RimToll.Guide.ShowPost>Show the toll post</RimToll.Guide.ShowPost>
+  <RimToll.Guide.PlaceBarrier>Place a wooden toll barrier</RimToll.Guide.PlaceBarrier>
+  <RimToll.Guide.PlaceCones>Place toll cones</RimToll.Guide.PlaceCones>
+  <RimToll.Guide.ShowBarrier>Show the barrier</RimToll.Guide.ShowBarrier>
+  <RimToll.Guide.OpenSettings>Open the settings</RimToll.Guide.OpenSettings>
+  <RimToll.Guide.PostTitle>The toll post</RimToll.Guide.PostTitle>
+  <RimToll.Guide.PostBody>Everything starts with the toll post (Architect, Misc, or Locations with Better Architect Menu). Plant it by the road. Passing groups send someone up to it to settle their fee, and the silver is dropped at its foot.\n\nSelect it to suspend the toll, to hide the marker, or to open its toll zones, which have their own page in this guide. Visitors, traders and beggars always stop.\n\nHostile groups never stop. They were not going to pay anyway.</RimToll.Guide.PostBody>
+  <RimToll.Guide.PostPlaced>A toll post on this map</RimToll.Guide.PostPlaced>
+  <RimToll.Guide.PostOn>The toll is in service</RimToll.Guide.PostOn>
+  <RimToll.Guide.BarrierTitle>The toll barrier</RimToll.Guide.BarrierTitle>
+  <RimToll.Guide.BarrierBody>A post stops nobody without a toll barrier within 12 cells. Build one across the road. The wooden toll barrier takes 40 wood, the toll cones 20 steel. Both are three cells wide, and a selected post has a button for each.\n\nArriving groups wait about six cells in front of it. While the log sits on its stumps, or the cones stand in their row, the barrier stops groups that have not settled, enemies and wild animals. Your own people and friendly visitors walk through.\n\nIt only closes the gap it stands in. Without walls on either side, the road is still open, just less direct.\n\nWith a single post, a group arriving on the far side sends its bearer across the barrier to reach it. Build a second post across the barrier and each group pays on the side it arrives from. Posts at the same barrier share their on/off switch and their zones.</RimToll.Guide.BarrierBody>
+  <RimToll.Guide.BarrierLinked>A toll barrier within {0} cells of every post</RimToll.Guide.BarrierLinked>
+  <RimToll.Guide.BarrierEnds>Something solid at both ends of every barrier</RimToll.Guide.BarrierEnds>
+  <RimToll.Guide.BarrierBothSides>A toll post on each side of every barrier</RimToll.Guide.BarrierBothSides>
+  <RimToll.Guide.ZonesTitle>Toll zones</RimToll.Guide.ZonesTitle>
+  <RimToll.Guide.ZonesBody>Select a post and press Toll zones. There are two zones to paint, and you can ignore both.\n\nWays in and out, in teal. Drag along the map edge to mark a stretch. Travelers then come in by a marked stretch, stop at the barrier, settle, cross it and leave by a marked stretch on the other side. Mark stretches on both sides of the barrier, as many as you like. With none marked, the game picks where they come in.\n\nStop area, in ochre. Paint it and only travelers whose way crosses it are stopped. A group that came in by a marked way is stopped either way. With nothing painted, travelers are stopped anywhere on the map.\n\nVisitors, traders and beggars ignore both zones. They come in where the game sends them, and always stop.</RimToll.Guide.ZonesBody>
+  <RimToll.Guide.ZonesBothSides>Ways in and out marked on both sides of the barrier</RimToll.Guide.ZonesBothSides>
+  <RimToll.Guide.ZonesMarkWays>Mark ways in and out</RimToll.Guide.ZonesMarkWays>
+  <RimToll.Guide.ZonesPaintStop>Paint the stop area</RimToll.Guide.ZonesPaintStop>
+  <RimToll.Guide.ArrivalTitle>When a group arrives</RimToll.Guide.ArrivalTitle>
+  <RimToll.Guide.ArrivalBody>The group stops in front of the barrier and one of them walks to the post. A letter tells you they are waiting.\n\nFrom the letter you go to the window and read their papers, or you let them pass for free. At the window, the approval stamp lets you name your price: fair, firm or extortionate. The denial stamp lets you refuse passage, or accuse them of forgery if something on the paper looks wrong.\n\nTravelers stopped at a post are sent through its barrier: if their road did not cross it, they leave by a marked way out on the other side, or by the map edge behind the barrier if none is marked. A barrier that only leads into a walled place sends nobody in: they pay and go around. Visitors and traders keep heading for your colony.\n\nIf they pay, the silver lands at the post. If their way goes through the barrier, someone clears it: the log is carried aside, the cones are stacked at the roadside. That is the nearest colonist who is free, from anywhere on the map. One of the travelers does it only when no colonist can come. The group walks through and the barrier is put back behind them.</RimToll.Guide.ArrivalBody>
+  <RimToll.Guide.ArrivalHours>A letter left unanswered for {0} hours waves the group through</RimToll.Guide.ArrivalHours>
+  <RimToll.Guide.ArrivalMultiplier>Toll amount multiplier: x{0}</RimToll.Guide.ArrivalMultiplier>
+  <RimToll.Guide.PriceTitle>Paying, turning back, forcing</RimToll.Guide.PriceTitle>
+  <RimToll.Guide.PriceBody>A toll is 5% of what the group carries, between 25 and 400 silver before the multiplier. Fair asks for 60% of it, firm for all of it, extortionate for 160%.\n\nThe higher the price, the more likely they refuse. A group weaker than your colony turns back. A stronger one forces its way through. If a log is on their way, up to three of them break it, then everyone walks over the pieces. Until you rebuild the barrier, the post stops nobody. Cones are only knocked over: the group walks on at once, the post keeps working, and a colonist comes to stand them back up.\n\nGoodwill makes them more willing to pay. Prisoners and terror structures near the post frighten them, and a frightened group pays more readily and forces less.</RimToll.Guide.PriceBody>
+  <RimToll.Guide.PriceFear>Fear at the post: {0}%</RimToll.Guide.PriceFear>
+  <RimToll.Guide.GrudgeTitle>Grudges</RimToll.Guide.GrudgeTitle>
+  <RimToll.Guide.GrudgeBody>Every faction remembers what your toll cost it. Paying leaves a small grudge, larger if the price was steep. Being turned away or wrongly accused leaves a big one. Waving a group through for free eases it.\n\nGrudges fade by 15 points a day. From 90 points, the faction may send a punitive expedition, which settles most of the grudge along with the account.</RimToll.Guide.GrudgeBody>
+  <RimToll.Guide.GrudgeLine>{0}: grudge {1}, {2} silver paid in {3} tolls</RimToll.Guide.GrudgeLine>
+  <RimToll.Guide.GrudgeNone>No faction has met your toll yet</RimToll.Guide.GrudgeNone>
+  <RimToll.Guide.DiagTitle>Why does nobody stop?</RimToll.Guide.DiagTitle>
+  <RimToll.Guide.DiagBody>Groups come at the storyteller's pace. If one walked past your toll without stopping, the reason is in the list below.</RimToll.Guide.DiagBody>
+  <RimToll.Guide.DiagReach>Groups can walk to a post from the map edge</RimToll.Guide.DiagReach>
+  <RimToll.Guide.DiagKinds>At least one kind of group is charged (mod settings)</RimToll.Guide.DiagKinds>
+  <RimToll.Guide.DiagTerritory>A post has a painted stop area: travelers whose way does not cross it walk past</RimToll.Guide.DiagTerritory>
+  <RimToll.Guide.DiagHostile>Hostile groups never stop at a toll</RimToll.Guide.DiagHostile>
+  <RimToll.Guide.DiagCase>A group from {0} is at the toll: {1}</RimToll.Guide.DiagCase>
+  <RimToll.Guide.DiagState0>waiting at the post</RimToll.Guide.DiagState0>
+  <RimToll.Guide.DiagState1>paying</RimToll.Guide.DiagState1>
+  <RimToll.Guide.DiagState2>passing</RimToll.Guide.DiagState2>
 
   <!-- Options du mod -->
   <RimToll.Settings.TollMultiplier>Toll amount multiplier</RimToll.Settings.TollMultiplier>
@@ -135,6 +227,7 @@
   <RimToll.Settings.FalseConvoyEvent>Event: convoys with forged papers</RimToll.Settings.FalseConvoyEvent>
   <RimToll.Settings.RequireOfficer>Require a colonist at the window</RimToll.Settings.RequireOfficer>
   <RimToll.Settings.RequireOfficerTip>The papers no longer open straight from the letter. You pick who to send, they walk to the post, and the window only opens once they get there.</RimToll.Settings.RequireOfficerTip>
+  <RimToll.Settings.OpenGuide>Open the guide</RimToll.Settings.OpenGuide>
   <RimToll.Settings.Reset>Reset to defaults</RimToll.Settings.Reset>
 
 </LanguageData>

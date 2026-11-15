@@ -27,10 +27,15 @@ namespace RimToll
 		public static readonly Texture2D StampGreen =
 			ContentFinder<Texture2D>.Get("UI/RimToll_StampGreen", reportFailure: false);
 
-		public static readonly Texture2D ShowMarker =
-			ContentFinder<Texture2D>.Get("UI/Commands/RimToll_ShowMarker", reportFailure: false);
+		public static readonly Texture2D ShowMarker = RimWorld.TexCommand.GatherSpotActive;
 
 		public static readonly Texture2D StampRed =
 			ContentFinder<Texture2D>.Get("UI/RimToll_StampRed", reportFailure: false);
+
+		public static readonly Texture2D Territory =
+			ContentFinder<Texture2D>.Get("UI/Designators/AreaAllowedExpand", reportFailure: false);
+
+		public static readonly Texture2D TerritoryErase =
+			ContentFinder<Texture2D>.Get("UI/Designators/AreaAllowedClear", reportFailure: false);
 	}
 }

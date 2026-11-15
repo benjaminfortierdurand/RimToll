@@ -23,7 +23,8 @@ namespace RimToll
 		{
 			if (!(parms.target is Map map)) return false;
 			if (!TryFindFactions(map, out Faction army, out Faction target)) return false;
-			if (!RCellFinder.TryFindRandomPawnEntryCell(out IntVec3 entry, map, CellFinder.EdgeRoadChance_Neutral)) return false;
+			if (!TollUtility.TryFindRoadEntry(map, out IntVec3 entry)
+				&& !RCellFinder.TryFindRandomPawnEntryCell(out entry, map, CellFinder.EdgeRoadChance_Neutral)) return false;
 			Building booth = TollUtility.NearestBooth(map, entry);
 			if (booth == null) return false;
 			if (!RCellFinder.TryFindTravelDestFrom(entry, map, out IntVec3 dest)) return false;

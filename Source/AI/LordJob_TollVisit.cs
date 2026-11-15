@@ -16,6 +16,8 @@ namespace RimToll.AI
 		private IntVec3 waitSpot;
 		private IntVec3 originalDest;
 
+		public IntVec3 WaitSpot => waitSpot;
+
 		public LordJob_TollVisit()
 		{
 		}
@@ -165,7 +167,7 @@ namespace RimToll.AI
 				{
 					p.mindState.duty = new PawnDuty(RimTollDefOf.RimToll_DeliverToll, c.booth);
 				}
-				else if (c != null && p == c.payer && c.BoothOk)
+				else if (c != null && c.state == TollCase.Offered && p == c.payer && c.BoothOk)
 				{
 					p.mindState.duty = new PawnDuty(RimTollDefOf.RimToll_StandAtToll, c.booth);
 				}

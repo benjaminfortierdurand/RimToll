@@ -25,11 +25,16 @@ namespace RimToll
 		private List<int> pendingSwaps = new List<int>();
 		private readonly List<Lord> pendingOpens = new List<Lord>();
 		private List<int> pendingRestores = new List<int>();
+		private List<int> gateWaits = new List<int>();
 		private int nextId = 1;
 		private int totalCollected;
 		private int lastRecruitOfferTick = -999999;
 
 		private const int RecruitOfferCooldown = 15 * 60000;
+		private const int BarrierHoldTicks = 900;
+		private const int GateWaitTicks = 7500;
+		private const int ForceWaitTicks = 3000;
+		private const int GateCheckInterval = 15;
 
 		public int TotalCollected => totalCollected;
 
@@ -54,6 +59,16 @@ namespace RimToll
 		}
 
 		public List<FactionTollMemory> AllMemories => memories;
+
+		public List<TollCase> CasesOn(Map map)
+		{
+			var list = new List<TollCase>();
+			for (int i = 0; i < cases.Count; i++)
+			{
+				if (cases[i].map == map && cases[i].LordAlive) list.Add(cases[i]);
+			}
+			return list;
+		}
 
 		public FactionTollMemory MemoryFor(Faction faction, bool createIfMissing)
 		{
@@ -232,7 +247,7 @@ namespace RimToll
 				if (lord.faction == null || lord.faction.IsPlayer) continue;
 				if (lord.faction.HostileTo(Faction.OfPlayer)) continue;
 				if (lord.LordJob is AI.LordJob_TollVisit) continue;
-				Building booth = TollUtility.NearestBooth(lord.Map, lord.ownedPawns[0].Position);
+				Building booth = TollUtility.BoothFor(lord);
 				if (booth == null) continue;
 				Open(lord, booth);
 			}
@@ -388,10 +403,27 @@ namespace RimToll
 			if (map == null) return;
 			IntVec3 dest = TollUtility.OriginalDest(old);
 			IntVec3 waitSpot = TollUtility.FindWaitSpot(c.booth, old.ownedPawns[0].Position, map);
+			if (dest.IsValid && old.LordJob is LordJob_TravelAndExit)
+			{
+				IntVec3 through = TollUtility.DestThroughGate(c.booth, waitSpot, dest, map);
+				if (through != dest)
+				{
+					try
+					{
+						TollUtility.SetTravelDest(old.LordJob, through);
+						dest = through;
+					}
+					catch (System.Exception e)
+					{
+						Log.WarningOnce("[RimToll] Could not move a group's exit behind the barrier: " + e.Message, 77120432);
+					}
+				}
+			}
 			List<Pawn> pawns = old.ownedPawns.ToList();
 			old.RemoveAllPawns();
 			map.lordManager.RemoveLord(old);
 			c.lord = LordMaker.MakeNewLord(c.faction, new LordJob_TollVisit(c.id, waitSpot, dest), map, pawns);
+			map.reachability.ClearCache();
 		}
 
 		public void DemandToll(int id, int level)
@@ -441,6 +473,7 @@ namespace RimToll
 					Announce(c, "RimToll.MessageForcedPrice");
 					ArmyOutcome(c, crossed: true, targetDelta: -8, armyDelta: 0);
 					ForgedSlipsThrough(c);
+					ForceGate(c);
 					CancelCase(c);
 					break;
 			}
@@ -464,6 +497,7 @@ namespace RimToll
 				Announce(c, "RimToll.MessageForcedBarrier");
 				ArmyOutcome(c, crossed: true, targetDelta: -8, armyDelta: 0);
 				ForgedSlipsThrough(c);
+				ForceGate(c);
 				CancelCase(c);
 				return;
 			}
@@ -506,6 +540,7 @@ namespace RimToll
 			}
 			Messages.Message("RimToll.MessageRecruited".Translate(joiner.LabelShortCap, days),
 				new LookTargets(joiner), MessageTypeDefOf.PositiveEvent);
+			if (!c.isBeggars) c.gate = TollUtility.OpenBarriers(c, BarrierHoldTicks);
 			CancelCase(c);
 		}
 
@@ -528,6 +563,7 @@ namespace RimToll
 			Announce(c, "RimToll.MessageWronglyAccused");
 			Sour(c, 12, RimTollDefOf.RimToll_Accused);
 			Remember(c, 0.35f);
+			ArmyOutcome(c, crossed: false, targetDelta: 10, armyDelta: 0);
 			CancelCase(c, restore: false);
 		}
 
@@ -544,6 +580,7 @@ namespace RimToll
 			ArmyOutcome(c, crossed: true, targetDelta: -15, armyDelta: 8);
 			if (!c.isArmy) Thank(c);
 			ForgedSlipsThrough(c);
+			c.gate = TollUtility.OpenBarriers(c, BarrierHoldTicks);
 			CancelCase(c);
 		}
 
@@ -666,7 +703,33 @@ namespace RimToll
 				return;
 			}
 			c.state = TollCase.Done;
+			c.lord.CurLordToil?.UpdateAllDuties();
+			if (c.gate != null && c.gate.Spawned && !c.gate.LogAside)
+			{
+				c.gateDeadline = Find.TickManager.TicksGame + (c.forced ? ForceWaitTicks : GateWaitTicks);
+				if (!gateWaits.Contains(c.id)) gateWaits.Add(c.id);
+				return;
+			}
 			if (!pendingRestores.Contains(c.id)) pendingRestores.Add(c.id);
+		}
+
+		private void ForceGate(TollCase c)
+		{
+			c.gate = TollUtility.ForceBarrier(c);
+			c.forced = c.gate != null;
+		}
+
+		private void CheckGateWaits(int now)
+		{
+			for (int i = gateWaits.Count - 1; i >= 0; i--)
+			{
+				TollCase c = GetCase(gateWaits[i]);
+				bool gateShut = c != null && c.gate != null && c.gate.Spawned && !c.gate.LogAside;
+				if (gateShut && c.LordAlive && now < c.gateDeadline) continue;
+				if (gateShut && c.forced && c.LordAlive && c.gate.Blocking) c.gate.GiveWay();
+				if (c != null && !pendingRestores.Contains(c.id)) pendingRestores.Add(c.id);
+				gateWaits.RemoveAt(i);
+			}
 		}
 
 		private void RestoreLord(TollCase c)
@@ -693,12 +756,13 @@ namespace RimToll
 			{
 				SuppressPatch = false;
 			}
+			map.reachability.ClearCache();
 		}
 
 		public void Notify_TollPaid(int id)
 		{
 			TollCase c = GetCase(id);
-			if (c == null) return;
+			if (c == null || c.state != TollCase.Paying) return;
 			Messages.Message((c.payInKind ? "RimToll.MessagePaidInKind" : "RimToll.MessagePaid")
 					.Translate(c.faction?.Name ?? "?", c.amount),
 				new LookTargets(c.booth), MessageTypeDefOf.PositiveEvent);
@@ -715,6 +779,7 @@ namespace RimToll
 			}
 			ArmyOutcome(c, crossed: true, targetDelta: -8, armyDelta: 0);
 			ForgedSlipsThrough(c);
+			c.gate = TollUtility.OpenBarriers(c, BarrierHoldTicks);
 			CancelCase(c);
 		}
 
@@ -726,6 +791,23 @@ namespace RimToll
 				if (c.booth != booth || c.state == TollCase.Done) continue;
 				RemoveLetterFor(c.id);
 				CancelCase(c);
+			}
+		}
+
+		public void Notify_BoothRemoved(Building booth)
+		{
+			for (int i = cases.Count - 1; i >= 0; i--)
+			{
+				TollCase c = cases[i];
+				if (c.booth != booth) continue;
+				RemoveLetterFor(c.id);
+				if (c.state != TollCase.Done)
+				{
+					CancelCase(c);
+					continue;
+				}
+				gateWaits.Remove(c.id);
+				if (!pendingRestores.Contains(c.id)) pendingRestores.Add(c.id);
 			}
 		}
 
@@ -761,6 +843,7 @@ namespace RimToll
 				pendingRestores.Clear();
 			}
 			int now = Find.TickManager.TicksGame;
+			if (gateWaits.Count > 0 && now % GateCheckInterval == 0) CheckGateWaits(now);
 			if (now % CheckInterval != 0) return;
 			for (int i = threats.Count - 1; i >= 0; i--)
 			{
@@ -813,6 +896,7 @@ namespace RimToll
 			Scribe_Collections.Look(ref threats, "threats", LookMode.Deep);
 			Scribe_Collections.Look(ref pendingSwaps, "pendingSwaps", LookMode.Value);
 			Scribe_Collections.Look(ref pendingRestores, "pendingRestores", LookMode.Value);
+			Scribe_Collections.Look(ref gateWaits, "gateWaits", LookMode.Value);
 			Scribe_Values.Look(ref nextId, "nextId", 1);
 			Scribe_Values.Look(ref totalCollected, "totalCollected");
 			Scribe_Values.Look(ref lastRecruitOfferTick, "lastRecruitOfferTick", -999999);
@@ -827,6 +911,7 @@ namespace RimToll
 				workers.RemoveAll(w => w == null || w.pawn == null);
 				if (pendingSwaps == null) pendingSwaps = new List<int>();
 				if (pendingRestores == null) pendingRestores = new List<int>();
+				if (gateWaits == null) gateWaits = new List<int>();
 				cases.RemoveAll(c => c == null || c.map == null);
 			}
 		}

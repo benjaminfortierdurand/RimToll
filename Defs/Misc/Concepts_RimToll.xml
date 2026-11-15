@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+
+  <ConceptDef>
+    <defName>RimToll_Concept_Guide</defName>
+    <label>the toll guide</label>
+    <priority>70</priority>
+    <helpText>Your toll post has a Guide button. It shows what your toll still needs on this map, explains what happens when a group arrives, and has a page for when nobody stops.</helpText>
+  </ConceptDef>
+
+</Defs>

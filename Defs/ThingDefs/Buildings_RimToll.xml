@@ -4,7 +4,7 @@
   <ThingDef ParentName="BuildingBase">
     <defName>RimToll_TollBooth</defName>
     <label>toll post</label>
-    <description>A plain marker planted by the roadside. Passing groups come here to settle their passage fee, coin by coin.\n\nSetting one up is expensive: word has to reach the caravan masters and the heralds that the road is paid for now. The silver comes back afterwards, group by group.\n\nWhat you build around it is your business: a guard hut, a stone arch, a concrete checkpoint with sandbags, or nothing at all. The marker can be hidden once the post is built.</description>
+    <description>A plain marker planted by the roadside. Passing groups come here to settle their passage fee, coin by coin.\n\nSetting one up is expensive: word has to reach the caravan masters and the heralds that the road is paid for now. The silver comes back afterwards, group by group.\n\nIt needs a toll barrier within 12 cells to stop anybody. What you build around the two is your business: a guard hut, a stone arch, a concrete checkpoint with sandbags, or nothing at all. The marker can be hidden once the post is built.</description>
     <thingClass>RimToll.Buildings.Building_TollBooth</thingClass>
     <graphicData>
       <texPath>Things/Building/Misc/PartySpot</texPath>
@@ -40,6 +40,166 @@
       <canPlaceOverImpassablePlant>false</canPlaceOverImpassablePlant>
       <wakeDormantPawnsOnConstruction>false</wakeDormantPawnsOnConstruction>
       <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+  </ThingDef>
+
+  <ThingDef Name="RimToll_BarrierBase" ParentName="BuildingBase" Abstract="True">
+    <thingClass>RimToll.Buildings.Building_TollBarrier</thingClass>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <category>Building</category>
+    <altitudeLayer>Building</altitudeLayer>
+    <passability>PassThroughOnly</passability>
+    <pathCost>8</pathCost>
+    <fillPercent>0.15</fillPercent>
+    <size>(3,1)</size>
+    <rotatable>true</rotatable>
+    <selectable>true</selectable>
+    <scatterableOnMapGen>false</scatterableOnMapGen>
+    <designationCategory>Misc</designationCategory>
+    <constructionSkillPrerequisite>0</constructionSkillPrerequisite>
+    <terrainAffordanceNeeded>Light</terrainAffordanceNeeded>
+    <building>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="RimToll_BarrierBase">
+    <defName>RimToll_BarrierWood</defName>
+    <label>wooden toll barrier</label>
+    <description>A log laid across two stumps. The only moving part is whoever happens to be nearest. Built within 12 cells of a toll post, it gives arriving groups a place to wait. Once they have settled, and if their way goes through it, someone carries the log aside and puts it back behind them: the nearest free colonist, from anywhere on the map, or one of the travelers when no colonist can come.\n\nWhile the log sits on its stumps, it stops groups that have not settled, enemies and wild animals. Your own people and friendly visitors step over it. Anyone who forces their way through has to break it first.
+
+It only closes the gap it stands in. The walls on either side are up to you.</description>
+    <thingClass>RimToll.Buildings.Building_TollLogBarrier</thingClass>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <graphicData>
+      <texPath>Things/Building/RimToll/BarrierWood</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3.5,1.5)</drawSize>
+      <drawOffset>(0,0,0.25)</drawOffset>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <WorkToBuild>800</WorkToBuild>
+      <Flammability>1.0</Flammability>
+    </statBases>
+    <costList>
+      <WoodLog>40</WoodLog>
+    </costList>
+    <building>
+      <isEdifice>false</isEdifice>
+      <soundDoorOpenManual>Door_FenceGateManual</soundDoorOpenManual>
+      <soundDoorCloseManual>Door_FenceGateManual</soundDoorCloseManual>
+    </building>
+  </ThingDef>
+
+  <ThingDef ParentName="RimToll_BarrierBase">
+    <defName>RimToll_BarrierCones</defName>
+    <label>toll cones</label>
+    <description>Four traffic cones set out across the road. They do the job of the log with less wood. Built within 12 cells of a toll post, they give arriving groups a place to wait. Once a group has settled, and if its way goes through them, someone stacks the cones at the roadside and sets them out again behind it: the nearest free colonist, from anywhere on the map, or one of the travelers when no colonist can come.\n\nWhile the cones stand, they stop groups that have not settled, enemies and wild animals. Your own people and friendly visitors walk between them. A group that forces its way through breaks nothing: it knocks the cones over and keeps walking, and a colonist comes to stand them back up.\n\nThey only close the gap they stand in. The walls on either side are up to you.</description>
+    <thingClass>RimToll.Buildings.Building_TollConeBarrier</thingClass>
+    <passability>Standable</passability>
+    <pathCost>0</pathCost>
+    <fillPercent>0</fillPercent>
+    <graphicData>
+      <texPath>Things/Building/RimToll/BarrierCones</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(3.5,1.5)</drawSize>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <WorkToBuild>300</WorkToBuild>
+      <Flammability>0.6</Flammability>
+    </statBases>
+    <costList>
+      <Steel>20</Steel>
+    </costList>
+    <building>
+      <isEdifice>false</isEdifice>
+      <soundDoorOpenManual>Standard_Drop</soundDoorOpenManual>
+      <soundDoorCloseManual>Standard_Drop</soundDoorCloseManual>
+    </building>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>RimToll_LogBlocker</defName>
+    <label>toll log</label>
+    <description>The log of a toll barrier, resting on its stumps.</description>
+    <thingClass>RimToll.Buildings.Building_LogBlocker</thingClass>
+    <category>Building</category>
+    <altitudeLayer>DoorMoveable</altitudeLayer>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <selectable>false</selectable>
+    <useHitPoints>true</useHitPoints>
+    <fillPercent>0.15</fillPercent>
+    <rotatable>false</rotatable>
+    <scatterableOnMapGen>false</scatterableOnMapGen>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <holdsRoof>false</holdsRoof>
+    <blockWind>false</blockWind>
+    <graphicData>
+      <texPath>Things/Building/RimToll/BarrierWood_Log</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>120</MaxHitPoints>
+      <Flammability>0</Flammability>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <soundDoorOpenPowered>Door_FenceGateManual</soundDoorOpenPowered>
+      <soundDoorClosePowered>Door_FenceGateManual</soundDoorClosePowered>
+      <soundDoorOpenManual>Door_FenceGateManual</soundDoorOpenManual>
+      <soundDoorCloseManual>Door_FenceGateManual</soundDoorCloseManual>
+    </building>
+  </ThingDef>
+
+  <ThingDef>
+    <defName>RimToll_ConeBlocker</defName>
+    <label>toll cones</label>
+    <description>The cones of a toll barrier, standing in their row.</description>
+    <thingClass>RimToll.Buildings.Building_LogBlocker</thingClass>
+    <category>Building</category>
+    <altitudeLayer>DoorMoveable</altitudeLayer>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <selectable>false</selectable>
+    <useHitPoints>true</useHitPoints>
+    <fillPercent>0.15</fillPercent>
+    <rotatable>false</rotatable>
+    <scatterableOnMapGen>false</scatterableOnMapGen>
+    <leaveResourcesWhenKilled>false</leaveResourcesWhenKilled>
+    <holdsRoof>false</holdsRoof>
+    <blockWind>false</blockWind>
+    <graphicData>
+      <texPath>Things/Building/RimToll/BarrierCones_Cone</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>60</MaxHitPoints>
+      <Flammability>0</Flammability>
+      <DoorOpenSpeed>45</DoorOpenSpeed>
+    </statBases>
+    <building>
+      <isInert>true</isInert>
+      <deconstructible>false</deconstructible>
+      <claimable>false</claimable>
+      <expandHomeArea>false</expandHomeArea>
+      <ai_chillDestination>false</ai_chillDestination>
+      <artificialForMeditationPurposes>false</artificialForMeditationPurposes>
+      <soundDoorOpenPowered>Standard_Pickup</soundDoorOpenPowered>
+      <soundDoorClosePowered>Standard_Drop</soundDoorClosePowered>
+      <soundDoorOpenManual>Standard_Pickup</soundDoorOpenManual>
+      <soundDoorCloseManual>Standard_Drop</soundDoorCloseManual>
     </building>
   </ThingDef>
 

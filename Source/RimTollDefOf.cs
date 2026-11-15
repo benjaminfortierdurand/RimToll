@@ -9,9 +9,21 @@ namespace RimToll
 	{
 		public static ThingDef RimToll_TollBooth;
 
+		public static ThingDef RimToll_BarrierWood;
+
+		public static ThingDef RimToll_LogBlocker;
+
+		public static ThingDef RimToll_BarrierCones;
+
+		public static ThingDef RimToll_ConeBlocker;
+
 		public static JobDef RimToll_PayToll;
 
 		public static JobDef RimToll_InspectPapers;
+
+		public static JobDef RimToll_MoveLog;
+
+		public static JobDef RimToll_MoveCones;
 
 		public static DutyDef RimToll_DeliverToll;
 
@@ -38,6 +50,8 @@ namespace RimToll
 		public static SoundDef Silver_Drop;
 
 		public static HediffDef RimToll_UnderContract;
+
+		public static ConceptDef RimToll_Concept_Guide;
 
 		static RimTollDefOf()
 		{
