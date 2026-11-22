@@ -19,9 +19,12 @@ namespace RimToll.Buildings
 		private const int TwinCheckInterval = 60;
 		private const int ZoneRenderQueue = 3650;
 		private const int EdgeDepth = 10;
+		private const int LabelDepth = 4;
 
 		private static readonly Color StopColor = new Color(0.86f, 0.64f, 0.2f);
 		private static readonly Color WaysColor = new Color(0.2f, 0.72f, 0.66f);
+		private static readonly Color StopLabelColor = new Color(1f, 0.86f, 0.5f);
+		private static readonly Color WaysLabelColor = new Color(0.6f, 0.96f, 0.9f);
 
 		private bool active = true;
 		private bool markerHidden;
@@ -35,6 +38,10 @@ namespace RimToll.Buildings
 		private int waysCountTick = -9999;
 		private int waysMarked = -1;
 		private int waysCount;
+		private List<IntVec3> wayLabelCells;
+		private int wayLabelMarked = -1;
+		private IntVec3 stopLabelCell = IntVec3.Invalid;
+		private int stopLabelPainted = -1;
 		private bool hasBarrier;
 		private CellBoolDrawer stopDrawer;
 		private CellBoolDrawer waysDrawer;
@@ -231,6 +238,108 @@ namespace RimToll.Buildings
 			if (!Spawned) return;
 			Draw(ref stopDrawer, painted, StopColor, Map);
 			Draw(ref waysDrawer, ways, WaysColor, Map);
+		}
+
+		public void DrawZoneLabels()
+		{
+			if (!Spawned) return;
+			if (HasWays)
+			{
+				if (wayLabelCells == null || wayLabelMarked != ways.TrueCount)
+				{
+					wayLabelMarked = ways.TrueCount;
+					wayLabelCells = WayLabelCells();
+				}
+				string text = "RimToll.ZoneLabelWays".Translate();
+				for (int i = 0; i < wayLabelCells.Count; i++)
+				{
+					GenMapUI.DrawThingLabel(GenMapUI.LabelDrawPosFor(wayLabelCells[i]), text, WaysLabelColor);
+				}
+			}
+			if (PaintedCount > 0)
+			{
+				if (stopLabelPainted != painted.TrueCount)
+				{
+					stopLabelPainted = painted.TrueCount;
+					stopLabelCell = StopLabelCell();
+				}
+				if (stopLabelCell.IsValid)
+				{
+					GenMapUI.DrawThingLabel(GenMapUI.LabelDrawPosFor(stopLabelCell), "RimToll.ZoneLabelStop".Translate(), StopLabelColor);
+				}
+			}
+		}
+
+		private List<IntVec3> WayLabelCells()
+		{
+			var spots = new List<IntVec3>();
+			Map map = Map;
+			int w = map.Size.x;
+			int h = map.Size.z;
+			var ring = new List<IntVec3>(2 * (w + h));
+			for (int x = 0; x < w; x++) ring.Add(new IntVec3(x, 0, 0));
+			for (int z = 1; z < h; z++) ring.Add(new IntVec3(w - 1, 0, z));
+			for (int x = w - 2; x >= 0; x--) ring.Add(new IntVec3(x, 0, h - 1));
+			for (int z = h - 2; z >= 1; z--) ring.Add(new IntVec3(0, 0, z));
+			int count = ring.Count;
+			int start = -1;
+			for (int i = 0; i < count && start < 0; i++)
+			{
+				if (!ways[ring[i]]) start = i;
+			}
+			if (start < 0)
+			{
+				spots.Add(Inward(ring[0], w, h));
+				return spots;
+			}
+			int run = 0;
+			for (int step = 1; step <= count; step++)
+			{
+				int i = (start + step) % count;
+				if (ways[ring[i]])
+				{
+					run++;
+					continue;
+				}
+				if (run > 0) spots.Add(Inward(ring[(i - 1 - run / 2 + count) % count], w, h));
+				run = 0;
+			}
+			return spots;
+		}
+
+		private static IntVec3 Inward(IntVec3 c, int w, int h)
+		{
+			if (c.x == 0) c.x += LabelDepth;
+			else if (c.x == w - 1) c.x -= LabelDepth;
+			if (c.z == 0) c.z += LabelDepth;
+			else if (c.z == h - 1) c.z -= LabelDepth;
+			return c;
+		}
+
+		private IntVec3 StopLabelCell()
+		{
+			long sumX = 0;
+			long sumZ = 0;
+			int n = 0;
+			foreach (IntVec3 c in painted.ActiveCells)
+			{
+				sumX += c.x;
+				sumZ += c.z;
+				n++;
+			}
+			if (n == 0) return IntVec3.Invalid;
+			var middle = new IntVec3((int)(sumX / n), 0, (int)(sumZ / n));
+			if (painted[middle]) return middle;
+			IntVec3 best = IntVec3.Invalid;
+			int bestDist = int.MaxValue;
+			foreach (IntVec3 c in painted.ActiveCells)
+			{
+				int d = c.DistanceToSquared(middle);
+				if (d >= bestDist) continue;
+				bestDist = d;
+				best = c;
+			}
+			return best;
 		}
 
 		private void EnsureGrids()

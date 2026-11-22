@@ -851,6 +851,19 @@ namespace RimToll
 			cases.Remove(c);
 		}
 
+		public override void GameComponentOnGUI()
+		{
+			if (Event.current.type != EventType.Repaint) return;
+			if (Current.ProgramState != ProgramState.Playing || RimWorld.Planet.WorldRendererUtility.WorldRendered) return;
+			Map map = Find.CurrentMap;
+			if (map == null) return;
+			Buildings.Building_TollBooth post = null;
+			List<object> selected = Find.Selector.SelectedObjectsListForReading;
+			for (int i = 0; i < selected.Count && post == null; i++) post = selected[i] as Buildings.Building_TollBooth;
+			if (post == null && Find.DesignatorManager.SelectedDesignator is UI.Designator_TollTerritory tool) post = tool.Post;
+			if (post != null && post.Spawned && post.Map == map) post.DrawZoneLabels();
+		}
+
 		public override void GameComponentTick()
 		{
 			if (pendingOpens.Count > 0) ProcessPendingOpens();

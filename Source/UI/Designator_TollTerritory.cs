@@ -10,6 +10,8 @@ namespace RimToll.UI
 		private readonly int layer;
 		private readonly bool add;
 
+		public Building_TollBooth Post => post;
+
 		public override bool DragDrawMeasurements => true;
 
 		public override DrawStyleCategoryDef DrawStyleCategory => DrawStyleCategoryDefOf.Areas;

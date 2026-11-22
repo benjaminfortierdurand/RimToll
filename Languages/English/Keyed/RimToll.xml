@@ -137,6 +137,8 @@
   <RimToll.StopEverywhere>Stops travelers: anywhere on the map</RimToll.StopEverywhere>
   <RimToll.StopPainted>Stops travelers: in the painted stop area (cells: {0})</RimToll.StopPainted>
   <RimToll.WaysNone>Ways in and out: wherever the game sends them</RimToll.WaysNone>
+  <RimToll.ZoneLabelStop>Stop area</RimToll.ZoneLabelStop>
+  <RimToll.ZoneLabelWays>Way in / out</RimToll.ZoneLabelWays>
   <RimToll.WaysMarked>Ways in and out: marked on the map edge (cells: {0})</RimToll.WaysMarked>
   <RimToll.MarkerHidden>Marker hidden.</RimToll.MarkerHidden>
   <RimToll.BoothPaired>Shares Collect toll and its zones with another post at the same barrier</RimToll.BoothPaired>

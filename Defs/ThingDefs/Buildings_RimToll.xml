@@ -13,6 +13,7 @@
     </graphicData>
     <uiIconPath>UI/Commands/RimToll_Collect</uiIconPath>
     <minifiedDef>MinifiedThing</minifiedDef>
+    <stealable>false</stealable>
     <thingCategories>
       <li>BuildingsMisc</li>
     </thingCategories>

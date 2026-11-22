@@ -30,6 +30,12 @@ namespace RimToll.Buildings
 			return barrier == null || barrier.Lets(p);
 		}
 
+		public override void Destroy(DestroyMode mode = DestroyMode.Vanish)
+		{
+			if (Destroyed) return;
+			base.Destroy(mode);
+		}
+
 		public override void PreApplyDamage(ref DamageInfo dinfo, out bool absorbed)
 		{
 			absorbed = true;
