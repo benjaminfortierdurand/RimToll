@@ -3,7 +3,7 @@
   <name>RimToll</name>
   <author>BenFD</author>
   <packageId>forti.rimtoll</packageId>
-  <modVersion>1.1.2</modVersion>
+  <modVersion>1.2.0</modVersion>
   <modIconPath>UI/RimTollIcon</modIconPath>
   <supportedVersions>
     <li>1.6</li>
@@ -25,15 +25,23 @@ Info.
 
 Vanilla walks travelers, visitors and trade caravans across your map for free. RimToll puts a toll post on that road, and now they stop at it.
 
-Build the “Toll” spot and there you go.
-No need for a trade route or anything else, place it wherever you want, and the pawns will go to the nearest one.
+Build the toll post and a toll barrier within 12 cells of it, and there you go. Without a barrier the post stops nobody.
+No need for a trade route or anything else, place them wherever you want, and the pawns will go to the nearest post.
 
-I intentionally made it just one spot so that everyone can take turns building (see image in the gallery).
+Two barriers, a log on two stumps or traffic cones. When a group has paid and the barrier is on their way, a colonist moves it aside, lets them through and puts it back.
+
+Toll zones are optional. Paint where travelers get stopped, or mark bits of the map edge as ways in and out.
+
+I intentionally made the post just one spot so that everyone can take turns building (see image in the gallery).
+
+There is a Guide button on the post that tells you what is missing.
 
 Compatibility and Performance
 Safe to add to an existing save.
+Updating from an older version: your posts stop working until you build a barrier next to them. You get a letter about it when you load.
 Performance friendly
 Works with Hospitality, Silk Road
+RimWorld 1.6 and 1.7, English only
 
 You can change several values in the mod's settings
 
