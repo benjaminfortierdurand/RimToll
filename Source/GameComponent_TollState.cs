@@ -58,6 +58,7 @@ namespace RimToll
 		public override void LoadedGame()
 		{
 			base.LoadedGame();
+			FreeRecruitedBeggars();
 			if (barrierNoticeDone) return;
 			barrierNoticeDone = true;
 			var posts = new List<Thing>();
@@ -141,8 +142,8 @@ namespace RimToll
 				if (h != null) p.health.RemoveHediff(h);
 			}
 			if (p.Dead || p.Faction != Faction.OfPlayer) return;
-			bool canGoHome = w.origin != null && !w.origin.defeated && !w.origin.HostileTo(Faction.OfPlayer);
-			if (!canGoHome)
+			Faction home = FactionExists(w.origin) ? w.origin : null;
+			if (home != null && (home.defeated || home.HostileTo(Faction.OfPlayer)))
 			{
 				Messages.Message("RimToll.MessageContractStays".Translate(p.LabelShortCap),
 					new LookTargets(p), MessageTypeDefOf.PositiveEvent);
@@ -152,7 +153,7 @@ namespace RimToll
 			if (p.drafter != null) p.drafter.Drafted = false;
 			p.jobs?.StopAll();
 			int left = DropColonyGear(p, w.arrivedWith);
-			p.SetFaction(w.origin);
+			p.SetFaction(home);
 			if (p.Spawned && !p.Downed && RCellFinder.TryFindBestExitSpot(p, out IntVec3 spot))
 			{
 				Job job = JobMaker.MakeJob(JobDefOf.Goto, spot);
@@ -163,6 +164,45 @@ namespace RimToll
 				? "RimToll.MessageContractOverGear".Translate(p.LabelShortCap, left).Resolve()
 				: "RimToll.MessageContractOver".Translate(p.LabelShortCap).Resolve();
 			Messages.Message(msg, new LookTargets(p), MessageTypeDefOf.NeutralEvent);
+		}
+
+		private static bool FactionExists(Faction f)
+		{
+			return f != null && Find.FactionManager.AllFactionsListForReading.Contains(f);
+		}
+
+		private static bool IsColonist(Pawn p)
+		{
+			return p != null && p.Faction == Faction.OfPlayer;
+		}
+
+		private static void FreeRecruitedBeggars()
+		{
+			List<Quest> quests = Find.QuestManager.QuestsListForReading;
+			for (int i = quests.Count - 1; i >= 0; i--)
+			{
+				Quest q = quests[i];
+				if (q.State != QuestState.Ongoing || q.root == null || q.root.defName != "Beggars") continue;
+				List<QuestPart> parts = q.PartsListForReading;
+				bool freed = false;
+				bool othersHere = false;
+				for (int j = 0; j < parts.Count; j++)
+				{
+					if (parts[j] is QuestPart_Leave leave)
+					{
+						leave.pawns?.RemoveAll(IsColonist);
+					}
+					else if (parts[j] is QuestPart_Filter_AllPawnsDespawned gone && gone.pawns != null)
+					{
+						if (gone.pawns.RemoveAll(IsColonist) > 0) freed = true;
+						for (int k = 0; k < gone.pawns.Count; k++)
+						{
+							if (gone.pawns[k] != null && gone.pawns[k].Spawned) othersHere = true;
+						}
+					}
+				}
+				if (freed && !othersHere) q.End(QuestEndOutcome.Success, sendLetter: false, playSound: false);
+			}
 		}
 
 		private static List<int> GearIds(Pawn p)
@@ -552,6 +592,7 @@ namespace RimToll
 			joiner.jobs?.StopAll();
 			joiner.GetLord()?.Notify_PawnLost(joiner, PawnLostCondition.LeftVoluntarily);
 			joiner.SetFaction(Faction.OfPlayer);
+			if (c.isBeggars) FreeRecruitedBeggars();
 			joiner.ClearMind_NewTemp(ifLayingKeepLaying: false, clearInspiration: false);
 			int days = Mathf.Max(1, c.recruitDays);
 			workers.Add(new TollWorker
@@ -896,6 +937,7 @@ namespace RimToll
 			{
 				TollWorker w = workers[i];
 				if (!w.Valid) { workers.RemoveAt(i); continue; }
+				if (!FactionExists(w.origin)) w.origin = null;
 				if (!w.warned && now >= w.departTick - 60000) WarnContractEnding(w);
 				if (now >= w.departTick)
 				{
