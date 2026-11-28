@@ -380,6 +380,12 @@ namespace RimToll
 			if (c == null || c.letterSent || c.state != TollCase.Offered) return;
 			if (!c.LordAlive || !c.BoothOk) return;
 			c.letterSent = true;
+			int auto = RimTollMod.Settings?.AutoIndex ?? 0;
+			if (auto > 0 && !c.isArmy)
+			{
+				DemandToll(id, auto - 1);
+				return;
+			}
 			int timeout = (RimTollMod.Settings?.letterHours ?? RimTollSettings.DefLetterHours) * 2500;
 			c.deadlineTick = Find.TickManager.TicksGame + timeout;
 			if (c.isArmy) SendArmyLetter(c);

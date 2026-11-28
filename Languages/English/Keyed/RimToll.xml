@@ -122,6 +122,8 @@
   <RimToll.GizmoShowMarkerDesc>Show or hide the marker. The toll keeps working either way.</RimToll.GizmoShowMarkerDesc>
   <RimToll.GizmoZones>Toll zones</RimToll.GizmoZones>
   <RimToll.GizmoZonesDesc>Two things you can paint. Both are optional.\n\nStop area: where travelers get stopped. With nothing painted, travelers are stopped anywhere on the map.\n\nWays in and out: stretches of map edge where travelers come in and leave. A group comes in by one, settles at the post, crosses the barrier and leaves by one on the other side. With nothing marked, the game picks where they come in.\n\nVisitors and traders always stop, and come in where the game sends them.</RimToll.GizmoZonesDesc>
+  <RimToll.GizmoBarrier>Build barrier</RimToll.GizmoBarrier>
+  <RimToll.GizmoBarrierDesc>Pick a toll barrier and place it. A post with no barrier within {0} cells stops nobody.</RimToll.GizmoBarrierDesc>
   <RimToll.ZonesPaintStop>Stop area: paint</RimToll.ZonesPaintStop>
   <RimToll.ZonesEraseStop>Stop area: erase</RimToll.ZonesEraseStop>
   <RimToll.ZonesMarkWays>Ways in and out: mark on the map edge</RimToll.ZonesMarkWays>
@@ -144,9 +146,9 @@
   <RimToll.BoothPaired>Shares Collect toll and its zones with another post at the same barrier</RimToll.BoothPaired>
   <RimToll.BoothNoBarrier>No toll barrier within {0} cells: nobody is stopped here</RimToll.BoothNoBarrier>
   <RimToll.LetterBarrierLabel>Toll posts need a barrier</RimToll.LetterBarrierLabel>
-  <RimToll.LetterBarrierText>RimToll has changed. A toll post now stops nobody unless a toll barrier stands within {0} cells of it.\n\nYour posts have none, so groups walk past for free. Select a post and use one of its two build buttons: the wooden toll barrier, or the toll cones. The Guide button on the post has the rest.</RimToll.LetterBarrierText>
+  <RimToll.LetterBarrierText>RimToll has changed. A toll post now stops nobody unless a toll barrier stands within {0} cells of it.\n\nYour posts have none, so groups walk past for free. Select a post and use its Build barrier button: it offers the wooden toll barrier and the toll cones. The Guide button on the post has the rest.</RimToll.LetterBarrierText>
   <RimToll.AlertNoBarrier>Toll post without a barrier</RimToll.AlertNoBarrier>
-  <RimToll.AlertNoBarrierDesc>A toll post only stops travelers if a toll barrier stands within {0} cells of it. Without a log or a row of cones across the road, people walk past and nobody mentions money.\n\nSelect the post and use one of its build buttons to place a barrier.</RimToll.AlertNoBarrierDesc>
+  <RimToll.AlertNoBarrierDesc>A toll post only stops travelers if a toll barrier stands within {0} cells of it. Without a log or a row of cones across the road, people walk past and nobody mentions money.\n\nSelect the post and use its Build barrier button to place one.</RimToll.AlertNoBarrierDesc>
   <RimToll.BarrierLinked>Works with the toll post nearby</RimToll.BarrierLinked>
   <RimToll.BarrierUnlinked>No toll post within {0} cells</RimToll.BarrierUnlinked>
   <RimToll.GizmoLogAside>Leave the log aside</RimToll.GizmoLogAside>
@@ -179,11 +181,11 @@
   <RimToll.Guide.ShowBarrier>Show the barrier</RimToll.Guide.ShowBarrier>
   <RimToll.Guide.OpenSettings>Open the settings</RimToll.Guide.OpenSettings>
   <RimToll.Guide.PostTitle>The toll post</RimToll.Guide.PostTitle>
-  <RimToll.Guide.PostBody>Everything starts with the toll post (Architect, Misc, or Locations with Better Architect Menu). Plant it by the road. Passing groups send someone up to it to settle their fee, and the silver is dropped at its foot.\n\nSelect it for its buttons. Collect toll switches the post on and off. Show marker hides the marker. Toll zones has its own page in this guide.\n\nVisitors and traders always stop. Beggars are not stopped: one of them may offer to work for you instead.\n\nHostile groups never stop. They were not going to pay anyway.</RimToll.Guide.PostBody>
+  <RimToll.Guide.PostBody>Everything starts with the toll post (Architect, Misc, or Locations with Better Architect Menu). Plant it by the road. Passing groups send someone up to it to settle their fee, and the silver is dropped at its foot.\n\nSelect it for its buttons. Collect toll switches the post on and off. Show marker hides the marker. Build barrier and Toll zones each have their own page in this guide.\n\nVisitors and traders always stop. Beggars are not stopped: one of them may offer to work for you instead.\n\nHostile groups never stop. They were not going to pay anyway.</RimToll.Guide.PostBody>
   <RimToll.Guide.PostPlaced>A toll post on this map</RimToll.Guide.PostPlaced>
   <RimToll.Guide.PostOn>The toll is in service</RimToll.Guide.PostOn>
   <RimToll.Guide.BarrierTitle>The toll barrier</RimToll.Guide.BarrierTitle>
-  <RimToll.Guide.BarrierBody>A post stops nobody without a toll barrier within 12 cells. Build one across the road. The wooden toll barrier takes 40 wood, the toll cones 20 steel. Both are three cells wide, and a selected post has a button for each.\n\nArriving groups wait about six cells in front of it. While the log sits on its stumps, or the cones stand in their row, the barrier stops groups that have not settled, enemies and wild animals. Your own people and friendly visitors walk through.\n\nIt only closes the gap it stands in. Without walls on either side, the road is still open, just less direct.\n\nWith a single post, a group arriving on the far side sends someone across the barrier to reach it. Build a second post across the barrier and each group pays on the side it arrives from. Posts at the same barrier share Collect toll and their zones.\n\nSelect a barrier to keep it open: Leave the log aside, or Leave the cones aside.</RimToll.Guide.BarrierBody>
+  <RimToll.Guide.BarrierBody>A post stops nobody without a toll barrier within 12 cells. Build one across the road. The wooden toll barrier takes 40 wood, the toll cones 20 steel. Both are three cells wide, and the Build barrier button on a selected post offers both.\n\nArriving groups wait about six cells in front of it. While the log sits on its stumps, or the cones stand in their row, the barrier stops groups that have not settled, enemies and wild animals. Your own people and friendly visitors walk through.\n\nIt only closes the gap it stands in. Without walls on either side, the road is still open, just less direct.\n\nWith a single post, a group arriving on the far side sends someone across the barrier to reach it. Build a second post across the barrier and each group pays on the side it arrives from. Posts at the same barrier share Collect toll and their zones.\n\nSelect a barrier to keep it open: Leave the log aside, or Leave the cones aside.</RimToll.Guide.BarrierBody>
   <RimToll.Guide.BarrierLinked>A toll barrier within {0} cells of every post</RimToll.Guide.BarrierLinked>
   <RimToll.Guide.BarrierEnds>Something solid at both ends of every barrier</RimToll.Guide.BarrierEnds>
   <RimToll.Guide.BarrierBothSides>A toll post on each side of every barrier</RimToll.Guide.BarrierBothSides>
@@ -193,9 +195,10 @@
   <RimToll.Guide.ZonesMarkWays>Mark ways in and out</RimToll.Guide.ZonesMarkWays>
   <RimToll.Guide.ZonesPaintStop>Paint the stop area</RimToll.Guide.ZonesPaintStop>
   <RimToll.Guide.ArrivalTitle>When a group arrives</RimToll.Guide.ArrivalTitle>
-  <RimToll.Guide.ArrivalBody>The group stops in front of the barrier and one of them walks to the post. A letter tells you they are waiting.\n\nFrom the letter you go to the window and read their papers, or you let them pass for free. At the window, the approval stamp lets you name your price: fair, firm or extortionate. The denial stamp lets you refuse passage, or accuse them of forgery if something on the paper looks wrong.\n\nTravelers stopped at a post are sent through its barrier. They leave by a marked way out on the other side. With none marked, and if their road did not cross the barrier, they leave by the map edge behind it. A barrier that only leads into a walled place sends nobody in: they pay and go around. Visitors and traders keep heading for your colony.\n\nIf they pay, the silver lands at the post. If their way goes through the barrier, someone clears it: the log is carried aside, the cones are stacked at the roadside. That is the nearest colonist who is free, from anywhere on the map. One of the travelers does it only when no colonist can come. The group walks through and the barrier is put back behind them.</RimToll.Guide.ArrivalBody>
+  <RimToll.Guide.ArrivalBody>The group stops in front of the barrier and one of them walks to the post. A letter tells you they are waiting.\n\nFrom the letter you go to the window and read their papers, or you let them pass for free. At the window, the approval stamp lets you name your price: fair, firm or extortionate. The denial stamp lets you refuse passage, or accuse them of forgery if something on the paper looks wrong.\n\nWith Automatic toll set in the mod options, there is no letter and no window: the chosen price is asked the moment the letter would have come.\n\nTravelers stopped at a post are sent through its barrier. They leave by a marked way out on the other side. With none marked, and if their road did not cross the barrier, they leave by the map edge behind it. A barrier that only leads into a walled place sends nobody in: they pay and go around. Visitors and traders keep heading for your colony.\n\nIf they pay, the silver lands at the post. If their way goes through the barrier, someone clears it: the log is carried aside, the cones are stacked at the roadside. That is the nearest colonist who is free, from anywhere on the map. One of the travelers does it only when no colonist can come. The group walks through and the barrier is put back behind them.</RimToll.Guide.ArrivalBody>
   <RimToll.Guide.ArrivalHours>Hours before an unanswered letter waves the group through: {0}</RimToll.Guide.ArrivalHours>
   <RimToll.Guide.ArrivalMultiplier>Toll amount multiplier: x{0}</RimToll.Guide.ArrivalMultiplier>
+  <RimToll.Guide.ArrivalAuto>Automatic toll: {0}</RimToll.Guide.ArrivalAuto>
   <RimToll.Guide.PriceTitle>Paying, turning back, forcing</RimToll.Guide.PriceTitle>
   <RimToll.Guide.PriceBody>A toll is 5% of what the group carries, between 25 and 400 silver before the multiplier, up to 1200 for an army. Fair asks for 60% of it, firm for all of it, extortionate for 160%.\n\nThe higher the price, the more likely they refuse. A group weaker than your colony turns back. A stronger one forces its way through. If a log is on their way, up to three of them break it, then everyone walks over the pieces. Until you rebuild the barrier, the post stops nobody. Cones are only knocked over: the group walks on at once, the post keeps working, and a colonist comes to stand them back up.\n\nGoodwill makes them more willing to pay. Prisoners and terror structures near the post frighten them, and a frightened group pays more readily and forces less.</RimToll.Guide.PriceBody>
   <RimToll.Guide.PriceFear>Fear at the post: {0}%</RimToll.Guide.PriceFear>
@@ -215,20 +218,40 @@
   <RimToll.Guide.DiagState2>passing</RimToll.Guide.DiagState2>
 
   <!-- Options du mod -->
+  <RimToll.Settings.TabToll>Toll</RimToll.Settings.TabToll>
+  <RimToll.Settings.TabGroups>Groups</RimToll.Settings.TabGroups>
+  <RimToll.Settings.TabEvents>Events</RimToll.Settings.TabEvents>
   <RimToll.Settings.TollMultiplier>Toll amount multiplier</RimToll.Settings.TollMultiplier>
+  <RimToll.Settings.TollMultiplierTip>Multiplies every toll. Before it, a toll is 5% of what the group carries, between 25 and 400 silver, up to 1200 for an army.</RimToll.Settings.TollMultiplierTip>
   <RimToll.Settings.LetterHours>Ultimatum duration (hours)</RimToll.Settings.LetterHours>
+  <RimToll.Settings.LetterHoursTip>How long a group waits at the post for your answer. If the letter is still unanswered after that, the group is waved through for free.</RimToll.Settings.LetterHoursTip>
   <RimToll.Settings.BoothCost>Toll post cost (silver)</RimToll.Settings.BoothCost>
+  <RimToll.Settings.BoothCostTip>Silver needed to build a toll post. At 0 it costs nothing.</RimToll.Settings.BoothCostTip>
+  <RimToll.Settings.AutoToll>Automatic toll</RimToll.Settings.AutoToll>
+  <RimToll.Settings.AutoTollTip>Asks every group that stops at a post for the price picked here, with no letter and no window. They still pay, turn back or force their way through. Nobody reads the papers, so forged ones go unnoticed, and nobody hears an offer to work off the toll. Armies and beggars still wait for your answer.</RimToll.Settings.AutoTollTip>
+  <RimToll.Settings.AutoToll0>Off</RimToll.Settings.AutoToll0>
+  <RimToll.Settings.AutoToll1>Fair price</RimToll.Settings.AutoToll1>
+  <RimToll.Settings.AutoToll2>Firm price</RimToll.Settings.AutoToll2>
+  <RimToll.Settings.AutoToll3>Extortionate price</RimToll.Settings.AutoToll3>
   <RimToll.Settings.TollTravelers>Charge passing travelers</RimToll.Settings.TollTravelers>
+  <RimToll.Settings.TollTravelersTip>Groups that only cross your map. When off, they are not stopped.</RimToll.Settings.TollTravelersTip>
   <RimToll.Settings.TollVisitors>Charge visitors</RimToll.Settings.TollVisitors>
+  <RimToll.Settings.TollVisitorsTip>Groups that come to visit your colony. When off, they are not stopped.</RimToll.Settings.TollVisitorsTip>
   <RimToll.Settings.TollTraders>Charge trade caravans</RimToll.Settings.TollTraders>
+  <RimToll.Settings.TollTradersTip>Trade caravans that come to your colony. When off, they are not stopped.</RimToll.Settings.TollTradersTip>
   <RimToll.Settings.TollBeggars>Beggars: offer a work contract</RimToll.Settings.TollBeggars>
+  <RimToll.Settings.TollBeggarsTip>With Ideology. Beggars have nothing to pay with, so one of them offers to work for you for 8 to 30 days. When off, the mod leaves beggars alone.</RimToll.Settings.TollBeggarsTip>
   <RimToll.Settings.TollShoppers>Charge RimMarket shoppers</RimToll.Settings.TollShoppers>
-  <RimToll.Settings.ArmyEvent>Event: armies on the march</RimToll.Settings.ArmyEvent>
-  <RimToll.Settings.PunitiveEvent>Event: punitive expeditions</RimToll.Settings.PunitiveEvent>
-  <RimToll.Settings.FalseConvoyEvent>Event: convoys with forged papers</RimToll.Settings.FalseConvoyEvent>
+  <RimToll.Settings.TollShoppersTip>Shoppers on their way to your RimMarket market. When off, they are not stopped.</RimToll.Settings.TollShoppersTip>
+  <RimToll.Settings.ArmyEvent>Armies on the march</RimToll.Settings.ArmyEvent>
+  <RimToll.Settings.ArmyEventTip>An army marching on another faction stops at your post and asks to pass. When off, this event never fires.</RimToll.Settings.ArmyEventTip>
+  <RimToll.Settings.PunitiveEvent>Punitive expeditions</RimToll.Settings.PunitiveEvent>
+  <RimToll.Settings.PunitiveEventTip>A faction whose grudge against your toll reaches 90 points may send a punitive expedition. When off, this event never fires.</RimToll.Settings.PunitiveEventTip>
+  <RimToll.Settings.FalseConvoyEvent>Convoys with forged papers</RimToll.Settings.FalseConvoyEvent>
+  <RimToll.Settings.FalseConvoyEventTip>A convoy that shows forged papers at the window. When off, this event never fires and every paper is genuine.</RimToll.Settings.FalseConvoyEventTip>
   <RimToll.Settings.RequireOfficer>Require a colonist at the window</RimToll.Settings.RequireOfficer>
   <RimToll.Settings.RequireOfficerTip>The papers no longer open straight from the letter. You pick who to send, they walk to the post, and the window only opens once they get there.</RimToll.Settings.RequireOfficerTip>
   <RimToll.Settings.OpenGuide>Open the guide</RimToll.Settings.OpenGuide>
-  <RimToll.Settings.Reset>Reset to defaults</RimToll.Settings.Reset>
+  <RimToll.Settings.ResetTab>Reset this tab</RimToll.Settings.ResetTab>
 
 </LanguageData>

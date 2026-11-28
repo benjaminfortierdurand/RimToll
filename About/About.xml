@@ -3,7 +3,7 @@
   <name>RimToll</name>
   <author>BenFD</author>
   <packageId>forti.rimtoll</packageId>
-  <modVersion>1.2.0</modVersion>
+  <modVersion>2.0.0</modVersion>
   <modIconPath>UI/RimTollIcon</modIconPath>
   <supportedVersions>
     <li>1.6</li>
@@ -44,6 +44,8 @@ Works with Hospitality, Silk Road
 RimWorld 1.6 and 1.7, English only
 
 You can change several values in the mod's settings
+
+The toll cones use a texture from Vanilla Furniture Expanded - Props and Decor, with Oskar Potocki's permission.
 
 
 

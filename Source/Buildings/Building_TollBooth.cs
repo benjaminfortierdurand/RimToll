@@ -388,6 +388,39 @@ namespace RimToll.Buildings
 			Find.WindowStack.Add(new FloatMenu(options));
 		}
 
+		private static ThingDef BuildableBarrier()
+		{
+			if (BuildCopyCommandUtility.FindAllowedDesignator(RimTollDefOf.RimToll_BarrierWood) != null) return RimTollDefOf.RimToll_BarrierWood;
+			if (BuildCopyCommandUtility.FindAllowedDesignator(RimTollDefOf.RimToll_BarrierCones) != null) return RimTollDefOf.RimToll_BarrierCones;
+			return null;
+		}
+
+		private static void PickBarrier()
+		{
+			var options = new List<FloatMenuOption>();
+			AddBarrierOption(options, RimTollDefOf.RimToll_BarrierWood);
+			AddBarrierOption(options, RimTollDefOf.RimToll_BarrierCones);
+			if (options.Count > 0) Find.WindowStack.Add(new FloatMenu(options));
+		}
+
+		private static void AddBarrierOption(List<FloatMenuOption> options, ThingDef def)
+		{
+			Designator_Build tool = BuildCopyCommandUtility.FindAllowedDesignator(def);
+			if (tool == null) return;
+			string label = def.LabelCap;
+			List<ThingDefCountClass> cost = def.CostList;
+			if (!cost.NullOrEmpty())
+			{
+				var parts = new List<string>();
+				for (int i = 0; i < cost.Count; i++) parts.Add(cost[i].count + " " + cost[i].thingDef.label);
+				label += " (" + string.Join(", ", parts) + ")";
+			}
+			options.Add(new FloatMenuOption(label, () => Find.DesignatorManager.Select(tool), def)
+			{
+				tooltip = new TipSignal(def.description),
+			});
+		}
+
 		public void Notify_LayoutChanged()
 		{
 			barrierCheckTick = -9999;
@@ -515,10 +548,19 @@ namespace RimToll.Buildings
 					action = PickZones,
 				};
 
-				Designator_Build barrier = BuildCopyCommandUtility.FindAllowedDesignator(RimTollDefOf.RimToll_BarrierWood);
-				if (barrier != null) yield return barrier;
-				Designator_Build cones = BuildCopyCommandUtility.FindAllowedDesignator(RimTollDefOf.RimToll_BarrierCones);
-				if (cones != null) yield return cones;
+				ThingDef shown = BuildableBarrier();
+				if (shown != null)
+				{
+					yield return new Command_Action
+					{
+						defaultLabel = "RimToll.GizmoBarrier".Translate(),
+						defaultDesc = "RimToll.GizmoBarrierDesc".Translate((int)Building_TollLogBarrier.LinkRange),
+						icon = shown.uiIcon,
+						iconProportions = shown.graphicData.drawSize,
+						iconDrawScale = GenUI.IconDrawScale(shown),
+						action = PickBarrier,
+					};
+				}
 			}
 		}
 

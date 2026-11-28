@@ -7,6 +7,7 @@ namespace RimToll
 		public const float DefTollMultiplier = 1f;
 		public const int DefLetterHours = 4;
 		public const int DefBoothCost = 700;
+		public const int AutoMax = 3;
 
 		public float tollMultiplier = DefTollMultiplier;
 		public int letterHours = DefLetterHours;
@@ -20,21 +21,33 @@ namespace RimToll
 		public bool punitiveEvent = true;
 		public bool falseConvoyEvent = true;
 		public bool requireOfficer;
+		public int autoToll;
 
-		public void ResetToDefaults()
+		public int AutoIndex => autoToll < 0 ? 0 : (autoToll > AutoMax ? AutoMax : autoToll);
+
+		public void ResetToll()
 		{
 			tollMultiplier = DefTollMultiplier;
 			letterHours = DefLetterHours;
 			boothCost = DefBoothCost;
+			requireOfficer = false;
+			autoToll = 0;
+		}
+
+		public void ResetGroups()
+		{
 			tollTravelers = true;
 			tollVisitors = true;
 			tollTraders = true;
 			tollBeggars = true;
 			tollShoppers = true;
+		}
+
+		public void ResetEvents()
+		{
 			armyEvent = true;
 			punitiveEvent = true;
 			falseConvoyEvent = true;
-			requireOfficer = false;
 		}
 
 		public override void ExposeData()
@@ -52,6 +65,7 @@ namespace RimToll
 			Scribe_Values.Look(ref punitiveEvent, "punitiveEvent", true);
 			Scribe_Values.Look(ref falseConvoyEvent, "falseConvoyEvent", true);
 			Scribe_Values.Look(ref requireOfficer, "requireOfficer");
+			Scribe_Values.Look(ref autoToll, "autoToll");
 		}
 	}
 }

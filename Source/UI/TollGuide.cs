@@ -241,6 +241,7 @@ namespace RimToll.UI
 			{
 				new GuideCheck("RimToll.Guide.ArrivalHours".Translate(s.letterHours), true, GuideLine.Info),
 				new GuideCheck("RimToll.Guide.ArrivalMultiplier".Translate(s.tollMultiplier.ToString("F1")), true, GuideLine.Info),
+				new GuideCheck("RimToll.Guide.ArrivalAuto".Translate(("RimToll.Settings.AutoToll" + s.AutoIndex).Translate()), true, GuideLine.Info),
 				OnOff("RimToll.Settings.RequireOfficer", s.requireOfficer),
 			};
 		}
