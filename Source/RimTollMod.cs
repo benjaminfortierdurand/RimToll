@@ -99,6 +99,8 @@ namespace RimToll
 			Check("ArmyEvent", ref s.armyEvent);
 			Check("PunitiveEvent", ref s.punitiveEvent);
 			Check("FalseConvoyEvent", ref s.falseConvoyEvent);
+			Check("WantedEvent", ref s.wantedEvent);
+			Check("CollectorEvent", ref s.collectorEvent);
 		}
 
 		private Rect NextRow(string key)

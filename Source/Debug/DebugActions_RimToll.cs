@@ -102,6 +102,96 @@ namespace RimToll.Debug
 			}
 		}
 
+		[DebugAction("RimToll", "Send wanted notice",
+			actionType = DebugActionType.Action,
+			allowedGameStates = AllowedGameStates.PlayingOnMap)]
+		private static void SendWantedNotice()
+		{
+			Map map = Find.CurrentMap;
+			IncidentDef def = RimTollDefOf.RimToll_WantedNotice;
+			if (map == null || def == null) return;
+			IncidentParms parms = StorytellerUtility.DefaultParmsNow(def.category, map);
+			parms.forced = true;
+			if (!def.Worker.TryExecute(parms))
+			{
+				Log.Warning("[RimToll] no wanted notice: needs two neutral humanlike factions and no notice already in force.");
+			}
+		}
+
+		[DebugAction("RimToll", "Send deserter notice (Empire)",
+			actionType = DebugActionType.Action,
+			allowedGameStates = AllowedGameStates.PlayingOnMap)]
+		private static void SendDeserterNotice()
+		{
+			SendDeserters(false);
+		}
+
+		[DebugAction("RimToll", "Send deserter notice with warhead (Empire)",
+			actionType = DebugActionType.Action,
+			allowedGameStates = AllowedGameStates.PlayingOnMap)]
+		private static void SendWarheadNotice()
+		{
+			SendDeserters(true);
+		}
+
+		private static void SendDeserters(bool warhead)
+		{
+			Map map = Find.CurrentMap;
+			IncidentDef def = RimTollDefOf.RimToll_WantedNotice;
+			if (map == null || def == null) return;
+			IncidentParms parms = StorytellerUtility.DefaultParmsNow(def.category, map);
+			parms.forced = true;
+			IncidentWorker_WantedNotice.ForceDeserters = true;
+			IncidentWorker_WantedNotice.ForceWarhead = warhead;
+			bool sent;
+			try
+			{
+				sent = def.Worker.TryExecute(parms);
+			}
+			finally
+			{
+				IncidentWorker_WantedNotice.ForceDeserters = false;
+				IncidentWorker_WantedNotice.ForceWarhead = false;
+			}
+			if (!sent)
+			{
+				Log.Warning("[RimToll] no deserter notice: needs Royalty, an Empire that is not hostile, another neutral humanlike faction and no notice already in force.");
+			}
+		}
+
+		[DebugAction("RimToll", "Bring the wanted group now",
+			actionType = DebugActionType.Action,
+			allowedGameStates = AllowedGameStates.PlayingOnMap)]
+		private static void BringWantedNow()
+		{
+			GameComponent_TollState comp = GameComponent_TollState.Instance;
+			if (comp == null) return;
+			if (comp.Wanted == null || comp.Wanted.state != TollWanted.Pending)
+			{
+				Log.Warning("[RimToll] no wanted notice waiting: send one first, or the group is already on the map.");
+				return;
+			}
+			comp.BringWantedNow();
+			Messages.Message("RimToll: the wanted group arrives within a few seconds, if an active toll post and an entry can be found.",
+				MessageTypeDefOf.NeutralEvent, historical: false);
+		}
+
+		[DebugAction("RimToll", "Send the collector",
+			actionType = DebugActionType.Action,
+			allowedGameStates = AllowedGameStates.PlayingOnMap)]
+		private static void SendCollector()
+		{
+			Map map = Find.CurrentMap;
+			IncidentDef def = RimTollDefOf.RimToll_Collector;
+			if (map == null || def == null) return;
+			IncidentParms parms = StorytellerUtility.DefaultParmsNow(def.category, map);
+			parms.forced = true;
+			if (!def.Worker.TryExecute(parms))
+			{
+				Log.Warning("[RimToll] no collector: needs a neutral humanlike faction and no claim already waiting.");
+			}
+		}
+
 		[DebugAction("RimToll", "Fire pending scout raids",
 			actionType = DebugActionType.Action,
 			allowedGameStates = AllowedGameStates.PlayingOnMap)]

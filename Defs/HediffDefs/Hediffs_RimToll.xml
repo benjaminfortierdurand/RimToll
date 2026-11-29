@@ -14,4 +14,24 @@
     </comps>
   </HediffDef>
 
+  <HediffDef>
+    <defName>RimToll_BombVest</defName>
+    <label>explosive vest</label>
+    <description>This deserter has explosives strapped on and means to set them off next to someone. Shot down before getting close, they do not explode.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <maxSeverity>1.0</maxSeverity>
+  </HediffDef>
+
+  <HediffDef>
+    <defName>RimToll_Warhead</defName>
+    <label>strapped warhead</label>
+    <description>This deserter carries a stolen warhead and means to set it off next to someone. Once there they stop, shout and glow for a couple of seconds. Then the blast reaches twelve cells around them, and toxic fallout follows. Killed before that, they do not explode.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <scenarioCanAdd>false</scenarioCanAdd>
+    <maxSeverity>1.0</maxSeverity>
+  </HediffDef>
+
 </Defs>

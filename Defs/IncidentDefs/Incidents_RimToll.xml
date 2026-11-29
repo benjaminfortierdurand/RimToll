@@ -40,4 +40,30 @@
     <earliestDay>8</earliestDay>
   </IncidentDef>
 
+  <IncidentDef>
+    <defName>RimToll_WantedNotice</defName>
+    <label>wanted notice</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>RimToll.IncidentWorker_WantedNotice</workerClass>
+    <baseChance>0.7</baseChance>
+    <minRefireDays>15</minRefireDays>
+    <earliestDay>10</earliestDay>
+  </IncidentDef>
+
+  <IncidentDef>
+    <defName>RimToll_Collector</defName>
+    <label>toll collector</label>
+    <category>Misc</category>
+    <targetTags>
+      <li>Map_PlayerHome</li>
+    </targetTags>
+    <workerClass>RimToll.IncidentWorker_Collector</workerClass>
+    <baseChance>0.6</baseChance>
+    <minRefireDays>20</minRefireDays>
+    <earliestDay>15</earliestDay>
+  </IncidentDef>
+
 </Defs>

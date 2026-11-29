@@ -7,6 +7,7 @@ using UnityEngine;
 using Verse;
 using Verse.AI;
 using Verse.AI.Group;
+using Verse.Sound;
 
 namespace RimToll
 {
@@ -30,13 +31,27 @@ namespace RimToll
 		private int totalCollected;
 		private int lastRecruitOfferTick = -999999;
 		private bool barrierNoticeDone;
+		private TollWanted wanted;
+		private TollLevy levy;
+		private int levyBase;
 
 		private const int RecruitOfferCooldown = 15 * 60000;
 		private const int GateWaitTicks = 7500;
 		private const int ForceWaitTicks = 3000;
 		private const int GateCheckInterval = 15;
+		private const int PassedStrikeTicks = 400;
+		private const int UnstoppedStrikeTicks = 1500;
+		private const string DeserterFactionDef = "VFEE_Deserters";
+		private const string DeserterArmorDef = "VFEE_Apparel_ArmorDeserter";
+		private const string DeserterHelmetDef = "VFEE_Apparel_DeserterHelmet";
 
 		public int TotalCollected => totalCollected;
+
+		public TollWanted Wanted => wanted;
+
+		public TollLevy Levy => levy;
+
+		public int CollectedSinceLevy => Mathf.Max(0, totalCollected - levyBase);
 
 		public GameComponent_TollState(Game game)
 		{
@@ -659,6 +674,327 @@ namespace RimToll
 			CancelCase(c);
 		}
 
+		public void PostWanted(TollWanted w)
+		{
+			wanted = w;
+			string kind = w.deserters ? "Deserter" : "Wanted";
+			string body = ("RimToll." + kind + "Text").Translate(w.issuer.Name, w.name, w.bounty, IncidentWorker_WantedNotice.ValidDays);
+			if (w.warhead) body += "\n\n" + "RimToll.DeserterWarheadWarning".Translate();
+			var letter = (ChoiceLetter_TollWanted)LetterMaker.MakeLetter(("RimToll." + kind + "Label").Translate(w.name),
+				body, RimTollDefOf.RimToll_WantedLetter, w.issuer);
+			letter.StartTimeout(Mathf.Max(1, w.expireTick - Find.TickManager.TicksGame));
+			Find.LetterStack.ReceiveLetter(letter);
+			if (Prefs.DevMode)
+			{
+				Log.Message("[RimToll] Notice from " + w.issuer.Name + " for " + w.name + ": deserters " + w.deserters
+					+ ", warhead " + w.warhead + ", bounty " + w.bounty + ", group due in "
+					+ ((w.arriveTick - Find.TickManager.TicksGame) / 2500f).ToString("F1") + " h.");
+			}
+		}
+
+		public void Notify_WantedArrived(Lord lord)
+		{
+			if (wanted == null) return;
+			wanted.state = TollWanted.Arrived;
+			bool stopped = false;
+			for (int i = 0; i < cases.Count; i++)
+			{
+				TollCase c = cases[i];
+				if (c.lord != lord) continue;
+				stopped = true;
+				wanted.post = c.booth;
+				if (c.recruit == wanted.pawn) c.recruit = null;
+				if (c.payer == wanted.pawn)
+				{
+					Pawn other = lord.ownedPawns.FirstOrDefault(p => p != wanted.pawn && p.RaceProps.Humanlike);
+					if (other != null)
+					{
+						c.payer = other;
+						c.pass = TollUtility.MakePass(lord, other, TollPass.Genuine);
+					}
+				}
+			}
+			if (Prefs.DevMode)
+			{
+				Log.Message("[RimToll] Wanted group on the map: " + lord.ownedPawns.Count + " people under the colours of "
+					+ (lord.faction?.Name ?? "?") + ", deserters " + wanted.deserters + ", warhead " + wanted.warhead
+					+ ", stopped at a post " + stopped + ".");
+			}
+			if (!stopped) ArmStrike(lord.ownedPawns, UnstoppedStrikeTicks);
+		}
+
+		private static void WearIfDefined(Pawn p, string defName)
+		{
+			ThingDef def = DefDatabase<ThingDef>.GetNamedSilentFail(defName);
+			if (def == null || !def.IsApparel || p.apparel == null) return;
+			if (!ApparelUtility.HasPartsToWear(p, def)) return;
+			ThingDef stuff = def.MadeFromStuff ? GenStuff.DefaultStuffFor(def) : null;
+			if (ThingMaker.MakeThing(def, stuff) is Apparel piece) p.apparel.Wear(piece, dropReplacedApparel: false);
+		}
+
+		private static Faction StrikeFaction()
+		{
+			FactionDef def = DefDatabase<FactionDef>.GetNamedSilentFail(DeserterFactionDef);
+			Faction deserters = def != null ? Find.FactionManager.FirstFactionOfDef(def) : null;
+			if (deserters != null && !deserters.defeated && deserters.HostileTo(Faction.OfPlayer)) return deserters;
+			return Faction.OfAncientsHostile;
+		}
+
+		private void ArmStrike(List<Pawn> pawns, int delay)
+		{
+			TollWanted w = wanted;
+			if (w == null || !w.deserters || w.state != TollWanted.Arrived || w.strikeTick >= 0) return;
+			if (pawns == null || !pawns.Contains(w.pawn)) return;
+			w.strikeTick = Find.TickManager.TicksGame + delay;
+			if (Prefs.DevMode) Log.Message("[RimToll] The deserters are past the toll: they strike in about " + delay + " ticks.");
+		}
+
+		private void Strike(TollWanted w)
+		{
+			Map map = w.map;
+			Lord old = w.pawn.GetLord();
+			List<Pawn> band = old != null ? old.ownedPawns.ToList() : new List<Pawn> { w.pawn };
+			band.RemoveAll(p => p == null || !p.Spawned || p.Dead || p.Map != map);
+			CloseWanted(null);
+			if (band.Count == 0) return;
+			Faction hostile = StrikeFaction();
+			if (hostile == null) return;
+			for (int i = 0; i < band.Count; i++)
+			{
+				band[i].SetFaction(hostile);
+				WearIfDefined(band[i], DeserterArmorDef);
+				WearIfDefined(band[i], DeserterHelmetDef);
+			}
+			int count = band.Count >= 2 ? Mathf.Max(1, band.Count / 3) : 0;
+			List<Pawn> bombers = band.Where(p => p != w.pawn).InRandomOrder().Take(count).ToList();
+			List<Pawn> armed = band.Where(p => !bombers.Contains(p)).ToList();
+			if (armed.Count > 0)
+			{
+				LordMaker.MakeNewLord(hostile, new LordJob_AssaultColony(hostile, canKidnap: false, canTimeoutOrFlee: true,
+					sappers: false, useAvoidGridSmart: false, canSteal: false), map, armed);
+			}
+			if (bombers.Count > 0) LordMaker.MakeNewLord(hostile, new LordJob_TollKamikaze(), map, bombers);
+			bool carried = w.warhead && bombers.Count > 0;
+			for (int i = 0; i < bombers.Count; i++)
+			{
+				HediffDef load = carried && i == 0 ? RimTollDefOf.RimToll_Warhead : RimTollDefOf.RimToll_BombVest;
+				if (load != null) bombers[i].health?.AddHediff(load);
+			}
+			if (carried) WearIfDefined(bombers[0], Jobs.JobDriver_Kamikaze.BombPackDef);
+			bool planted = w.post != null && w.post.Spawned && w.post.Map == map;
+			if (planted) GenExplosion.DoExplosion(w.post.Position, map, Jobs.JobDriver_Kamikaze.BlastRadius, DamageDefOf.Bomb, null);
+			string text = "RimToll.DeserterStrikeText".Translate(w.issuer?.Name ?? "?", w.name);
+			if (planted) text += "\n\n" + "RimToll.DeserterStrikeBomb".Translate();
+			if (bombers.Count > 0) text += "\n\n" + "RimToll.DeserterStrikeKamikaze".Translate();
+			if (carried) text += "\n\n" + "RimToll.DeserterStrikeWarhead".Translate(bombers[0].LabelShortCap);
+			if (Prefs.DevMode)
+			{
+				Log.Message("[RimToll] Deserters strike: " + armed.Count + " armed, " + bombers.Count + " runners, warhead carried "
+					+ carried + ", bomb at the post " + planted + ".");
+			}
+			Find.LetterStack.ReceiveLetter("RimToll.DeserterStrikeLabel".Translate(), text,
+				LetterDefOf.ThreatBig, new LookTargets(band.Cast<Thing>()));
+			Find.TickManager.slower.SignalForceNormalSpeedShort();
+		}
+
+		public void BringWantedNow()
+		{
+			if (wanted != null && wanted.state == TollWanted.Pending) wanted.arriveTick = Find.TickManager.TicksGame;
+		}
+
+		public void ArrestWanted(int id)
+		{
+			TollCase c = GetCase(id);
+			if (c == null) return;
+			RemoveLetterFor(id);
+			EnsureSwapped(c);
+			if (!c.LordAlive || !c.BoothOk)
+			{
+				CancelCase(c);
+				return;
+			}
+			TollWanted w = wanted;
+			if (w == null || !w.OnRoad || !c.lord.ownedPawns.Contains(w.pawn))
+			{
+				Announce(c, "RimToll.MessageWantedWrong");
+				Sour(c, 10, RimTollDefOf.RimToll_WrongArrest);
+				Remember(c, 0.3f);
+				ArmyOutcome(c, crossed: false, targetDelta: 10, armyDelta: 0);
+				CancelCase(c, restore: false);
+				return;
+			}
+			List<Pawn> held = w.deserters ? c.lord.ownedPawns.ToList() : new List<Pawn> { w.pawn };
+			CloseWanted(null);
+			for (int i = 0; i < held.Count; i++)
+			{
+				if (held[i].Spawned) held[i].ExitMap(false, Rot4.Invalid);
+			}
+			if (held.Contains(c.recruit)) c.recruit = null;
+			if (held.Contains(c.payer)) c.payer = c.LordAlive ? TollUtility.PickPayer(c.lord) : null;
+			int left = w.bounty;
+			while (left > 0)
+			{
+				Thing coin = ThingMaker.MakeThing(ThingDefOf.Silver);
+				coin.stackCount = Mathf.Min(left, coin.def.stackLimit);
+				left -= coin.stackCount;
+				GenPlace.TryPlaceThing(coin, c.booth.Position, c.map, ThingPlaceMode.Near);
+			}
+			RimTollDefOf.Silver_Drop?.PlayOneShot(new TargetInfo(c.booth.Position, c.map));
+			if (FactionExists(w.issuer))
+			{
+				w.issuer.TryAffectGoodwillWith(Faction.OfPlayer, w.deserters ? 12 : 8, canSendMessage: true,
+					canSendHostilityLetter: false, RimTollDefOf.RimToll_FugitiveCaught);
+			}
+			string caught = w.deserters ? "RimToll.MessageDesertersCaught" : "RimToll.MessageWantedCaught";
+			Messages.Message(caught.Translate(w.name, w.issuer?.Name ?? "?", w.bounty),
+				new LookTargets(c.booth), MessageTypeDefOf.PositiveEvent);
+			if (c.LordAlive) c.gate = TollUtility.OpenBarriers(c);
+			CancelCase(c);
+		}
+
+		private void CloseWanted(string messageKey)
+		{
+			TollWanted w = wanted;
+			wanted = null;
+			if (w == null) return;
+			if (Prefs.DevMode) Log.Message("[RimToll] Notice for " + w.name + " closed" + (messageKey != null ? " (" + messageKey + ")." : "."));
+			ChoiceLetter_TollWanted letter = Find.LetterStack.LettersListForReading
+				.OfType<ChoiceLetter_TollWanted>().FirstOrDefault();
+			if (letter != null) Find.LetterStack.RemoveLetter(letter);
+			Find.WindowStack.TryRemove(typeof(UI.Dialog_TollWanted));
+			if (w.state == TollWanted.Pending && w.pawn != null && !w.pawn.Destroyed && Find.WorldPawns.Contains(w.pawn))
+			{
+				Find.WorldPawns.RemoveAndDiscardPawnViaGC(w.pawn);
+			}
+			if (messageKey != null)
+			{
+				Messages.Message(messageKey.Translate(w.name, w.issuer?.Name ?? "?"), MessageTypeDefOf.NeutralEvent);
+			}
+		}
+
+		private void CheckWanted(int now)
+		{
+			TollWanted w = wanted;
+			if (w == null) return;
+			if (w.pawn == null || w.map == null || !Find.Maps.Contains(w.map) || !FactionExists(w.issuer))
+			{
+				CloseWanted(null);
+				return;
+			}
+			if (w.state == TollWanted.Arrived)
+			{
+				if (!w.OnRoad) CloseWanted(w.deserters ? "RimToll.MessageDesertersGone" : "RimToll.MessageWantedGone");
+				else if (w.strikeTick >= 0 && now >= w.strikeTick) Strike(w);
+				return;
+			}
+			if (w.pawn.Destroyed || w.pawn.Dead)
+			{
+				CloseWanted(null);
+				return;
+			}
+			if (now >= w.arriveTick && IncidentWorker_WantedNotice.TryArrive(w)) return;
+			if (now >= w.expireTick) CloseWanted("RimToll.MessageWantedLapsed");
+		}
+
+		private void CheckLevy(int now)
+		{
+			if (levy != null && now >= levy.deadlineTick) AnswerLevy(TollLevy.Refuse);
+		}
+
+		public int SilverInStorage(Map map)
+		{
+			if (map == null) return 0;
+			int total = 0;
+			List<Thing> stacks = StoredSilver(map);
+			for (int i = 0; i < stacks.Count; i++) total += stacks[i].stackCount;
+			return total;
+		}
+
+		private static List<Thing> StoredSilver(Map map)
+		{
+			var stacks = new List<Thing>();
+			List<SlotGroup> groups = map.haulDestinationManager.AllGroupsListForReading;
+			for (int i = 0; i < groups.Count; i++)
+			{
+				foreach (Thing t in groups[i].HeldThings)
+				{
+					if (t.def == ThingDefOf.Silver && !stacks.Contains(t)) stacks.Add(t);
+				}
+			}
+			return stacks;
+		}
+
+		private static void TakeSilver(Map map, int amount)
+		{
+			List<Thing> stacks = StoredSilver(map);
+			for (int i = 0; i < stacks.Count && amount > 0; i++)
+			{
+				int take = Mathf.Min(stacks[i].stackCount, amount);
+				stacks[i].SplitOff(take).Destroy();
+				amount -= take;
+			}
+		}
+
+		public void DemandLevy(TollLevy l)
+		{
+			levy = l;
+			levyBase = totalCollected;
+			Thing post = l.map.listerThings.ThingsOfDef(RimTollDefOf.RimToll_TollBooth).FirstOrDefault(t => t.Spawned);
+			var letter = (ChoiceLetter_TollLevy)LetterMaker.MakeLetter("RimToll.LevyLabel".Translate(l.faction.Name),
+				"RimToll.LevyText".Translate(l.faction.Name, l.collected, l.amount, l.Half),
+				RimTollDefOf.RimToll_LevyLetter, post != null ? new LookTargets(post) : null, l.faction);
+			letter.StartTimeout(Mathf.Max(1, l.deadlineTick - Find.TickManager.TicksGame));
+			Find.LetterStack.ReceiveLetter(letter);
+		}
+
+		public void AnswerLevy(int choice)
+		{
+			TollLevy l = levy;
+			if (l == null) return;
+			if (!FactionExists(l.faction) || l.map == null || !Find.Maps.Contains(l.map))
+			{
+				CloseLevy();
+				return;
+			}
+			int due = choice == TollLevy.PayFull ? l.amount : (choice == TollLevy.PayHalf ? l.Half : 0);
+			if (due > 0 && SilverInStorage(l.map) < due)
+			{
+				Messages.Message("RimToll.LevyNoSilver".Translate(SilverInStorage(l.map)), MessageTypeDefOf.RejectInput, historical: false);
+				return;
+			}
+			CloseLevy();
+			if (due > 0) TakeSilver(l.map, due);
+			int now = Find.TickManager.TicksGame;
+			Faction f = l.faction;
+			switch (choice)
+			{
+				case TollLevy.PayFull:
+					f.TryAffectGoodwillWith(Faction.OfPlayer, 5, canSendMessage: true,
+						canSendHostilityLetter: false, RimTollDefOf.RimToll_LevyPaid);
+					Messages.Message("RimToll.MessageLevyPaid".Translate(f.Name, due), MessageTypeDefOf.NeutralEvent);
+					break;
+				case TollLevy.PayHalf:
+					f.TryAffectGoodwillWith(Faction.OfPlayer, -8, canSendMessage: true,
+						canSendHostilityLetter: true, RimTollDefOf.RimToll_LevyShorted);
+					Messages.Message("RimToll.MessageLevyHalf".Translate(f.Name, due), MessageTypeDefOf.NeutralEvent);
+					break;
+				default:
+					f.TryAffectGoodwillWith(Faction.OfPlayer, -15, canSendMessage: true,
+						canSendHostilityLetter: true, RimTollDefOf.RimToll_LevyRefused);
+					MemoryFor(f, createIfMissing: true).Add(0.5f, now);
+					Messages.Message("RimToll.MessageLevyRefused".Translate(f.Name), MessageTypeDefOf.NeutralEvent);
+					break;
+			}
+		}
+
+		private void CloseLevy()
+		{
+			levy = null;
+			ChoiceLetter_TollLevy letter = Find.LetterStack.LettersListForReading
+				.OfType<ChoiceLetter_TollLevy>().FirstOrDefault();
+			if (letter != null) Find.LetterStack.RemoveLetter(letter);
+		}
+
 		private void Thank(TollCase c)
 		{
 			if (c.faction == null) return;
@@ -816,6 +1152,7 @@ namespace RimToll
 			Map map = old.Map;
 			if (c.originalJob == null || map == null)
 			{
+				ArmStrike(old.ownedPawns, PassedStrikeTicks);
 				old.ReceiveMemo(LordJob_TollVisit.MemoAborted);
 				return;
 			}
@@ -832,6 +1169,7 @@ namespace RimToll
 				SuppressPatch = false;
 			}
 			map.reachability.ClearCache();
+			ArmStrike(pawns, PassedStrikeTicks);
 		}
 
 		public void Notify_TollPaid(int id)
@@ -895,6 +1233,7 @@ namespace RimToll
 			{
 				Messages.Message("RimToll.MessageAborted".Translate(c.faction.Name), MessageTypeDefOf.NeutralEvent);
 			}
+			if (c.LordAlive) ArmStrike(c.lord.ownedPawns, PassedStrikeTicks);
 			cases.Remove(c);
 		}
 
@@ -952,6 +1291,8 @@ namespace RimToll
 					workers.RemoveAt(i);
 				}
 			}
+			CheckWanted(now);
+			CheckLevy(now);
 			if (cases.Count == 0) return;
 			for (int i = cases.Count - 1; i >= 0; i--)
 			{
@@ -990,8 +1331,14 @@ namespace RimToll
 			Scribe_Values.Look(ref totalCollected, "totalCollected");
 			Scribe_Values.Look(ref lastRecruitOfferTick, "lastRecruitOfferTick", -999999);
 			Scribe_Values.Look(ref barrierNoticeDone, "barrierNoticeDone");
+			Scribe_Deep.Look(ref wanted, "wanted");
+			Scribe_Deep.Look(ref levy, "levy");
+			Scribe_Values.Look(ref levyBase, "levyBase", -1);
 			if (Scribe.mode == LoadSaveMode.PostLoadInit)
 			{
+				if (levyBase < 0) levyBase = totalCollected;
+				if (wanted != null && (wanted.pawn == null || wanted.issuer == null || wanted.map == null)) wanted = null;
+				if (levy != null && (levy.faction == null || levy.map == null)) levy = null;
 				if (cases == null) cases = new List<TollCase>();
 				if (memories == null) memories = new List<FactionTollMemory>();
 				if (workers == null) workers = new List<TollWorker>();

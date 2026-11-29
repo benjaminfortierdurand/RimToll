@@ -20,6 +20,8 @@ namespace RimToll
 		public bool armyEvent = true;
 		public bool punitiveEvent = true;
 		public bool falseConvoyEvent = true;
+		public bool wantedEvent = true;
+		public bool collectorEvent = true;
 		public bool requireOfficer;
 		public int autoToll;
 
@@ -48,6 +50,8 @@ namespace RimToll
 			armyEvent = true;
 			punitiveEvent = true;
 			falseConvoyEvent = true;
+			wantedEvent = true;
+			collectorEvent = true;
 		}
 
 		public override void ExposeData()
@@ -64,6 +68,8 @@ namespace RimToll
 			Scribe_Values.Look(ref armyEvent, "armyEvent", true);
 			Scribe_Values.Look(ref punitiveEvent, "punitiveEvent", true);
 			Scribe_Values.Look(ref falseConvoyEvent, "falseConvoyEvent", true);
+			Scribe_Values.Look(ref wantedEvent, "wantedEvent", true);
+			Scribe_Values.Look(ref collectorEvent, "collectorEvent", true);
 			Scribe_Values.Look(ref requireOfficer, "requireOfficer");
 			Scribe_Values.Look(ref autoToll, "autoToll");
 		}

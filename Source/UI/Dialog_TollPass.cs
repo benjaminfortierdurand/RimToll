@@ -25,6 +25,8 @@ namespace RimToll.UI
 
 		private static readonly Color NoteInk = new Color(0.85f, 0.79f, 0.64f);
 		private const float NoteLineH = 18f;
+		private const float LineupFace = 60f;
+		private const float LineupH = 90f;
 
 		public readonly int caseId;
 		private int armedStamp;
@@ -36,7 +38,8 @@ namespace RimToll.UI
 			{
 				TollCase c = GameComponent_TollState.Instance?.GetCase(caseId);
 				int n = c == null ? 0 : Notes(c).Length;
-				return new Vector2(600f, 570f + (n > 0 ? n * NoteLineH + 8f : 0f));
+				float lineup = GameComponent_TollState.Instance?.Wanted != null ? LineupH : 0f;
+				return new Vector2(600f, 570f + lineup + (n > 0 ? n * NoteLineH + 8f : 0f));
 			}
 		}
 
@@ -56,6 +59,7 @@ namespace RimToll.UI
 			{
 				list.Add("RimToll.WindowRecruit".Translate(c.recruit.LabelShortCap, c.recruitDays));
 			}
+			if (GameComponent_TollState.Instance?.Wanted != null) list.Add("RimToll.WindowWantedHint".Translate());
 			notes = list.ToArray();
 			return notes;
 		}
@@ -110,8 +114,9 @@ namespace RimToll.UI
 			float toolsH = 62f;
 			string[] lines = Notes(c);
 			float notesH = lines.Length > 0 ? lines.Length * NoteLineH + 8f : 0f;
+			float lineupH = comp.Wanted != null ? LineupH : 0f;
 			Rect sheet = new Rect(inRect.x + 12f, inRect.y + 22f, inRect.width - 24f,
-				inRect.height - toolsH - buttonsH - notesH - 52f);
+				inRect.height - toolsH - buttonsH - notesH - lineupH - 52f);
 
 			Text.Font = GameFont.Tiny;
 			Rect look = new Rect(inRect.x + 12f, inRect.y, 150f, 18f);
@@ -120,6 +125,15 @@ namespace RimToll.UI
 				LookAtGroup(c);
 			}
 			TooltipHandler.TipRegion(look, "RimToll.WindowLookAtGroupTip".Translate());
+			if (comp.Wanted != null)
+			{
+				Rect notice = new Rect(look.xMax + 8f, inRect.y, 150f, 18f);
+				if (Widgets.ButtonText(notice, "RimToll.WindowWantedNotice".Translate()))
+				{
+					Dialog_TollWanted.Open();
+				}
+				TooltipHandler.TipRegion(notice, "RimToll.WindowWantedNoticeTip".Translate(comp.Wanted.issuer?.Name ?? "?"));
+			}
 			Text.Font = GameFont.Small;
 
 			Matrix4x4 matrix = GUI.matrix;
@@ -153,13 +167,46 @@ namespace RimToll.UI
 				Text.Font = GameFont.Small;
 			}
 
-			Rect tools = new Rect(inRect.x, sheet.yMax + 12f + notesH, inRect.width, toolsH);
+			if (lineupH > 0f)
+			{
+				DrawLineup(new Rect(inRect.x + 18f, sheet.yMax + 12f + notesH, inRect.width - 36f, lineupH), c);
+			}
+			Rect tools = new Rect(inRect.x, sheet.yMax + 12f + notesH + lineupH, inRect.width, toolsH);
 			DrawStampTools(tools);
 			if (c.verdict != 0)
 			{
 				DrawButtons(new Rect(inRect.x, tools.yMax + 4f, inRect.width, buttonsH), c, comp, rowH);
 			}
 			HandleStampInput(sheet, c);
+		}
+
+		private void DrawLineup(Rect area, TollCase c)
+		{
+			List<Pawn> group = TollUtility.Humans(c.lord);
+			if (group.Count == 0) return;
+			Text.Font = GameFont.Tiny;
+			GUI.color = NoteInk;
+			Widgets.Label(new Rect(area.x, area.y, area.width, 18f), "RimToll.WindowLineup".Translate());
+			GUI.color = Color.white;
+			float size = Mathf.Min(LineupFace, (area.width - (group.Count - 1) * 6f) / group.Count);
+			float x = area.x;
+			float y = area.y + 20f;
+			for (int i = 0; i < group.Count; i++)
+			{
+				Pawn p = group[i];
+				Rect face = new Rect(x, y, size, size);
+				Widgets.DrawBoxSolid(face, new Color(0.925f, 0.894f, 0.796f));
+				if (!p.Destroyed)
+				{
+					RenderTexture tex = PortraitsCache.Get(p, new Vector2(size, size), Rot4.South,
+						new Vector3(0f, 0f, PortraitRise), PortraitZoom,
+						supersample: true, compensateForUIScale: true, renderHeadgear: false);
+					GUI.DrawTexture(face, tex);
+				}
+				TooltipHandler.TipRegion(face, p.LabelShortCap);
+				x += size + 6f;
+			}
+			Text.Font = GameFont.Small;
 		}
 
 		private void DrawStampTools(Rect area)
@@ -400,14 +447,21 @@ namespace RimToll.UI
 				return;
 			}
 
-			float half = (area.width - 6f) / 2f;
-			if (Widgets.ButtonText(new Rect(area.x, y, half, rowH), "RimToll.PassAccuse".Translate()))
+			int choices = comp.Wanted != null ? 3 : 2;
+			float width = (area.width - 6f * (choices - 1)) / choices;
+			if (Widgets.ButtonText(new Rect(area.x, y, width, rowH), "RimToll.PassAccuse".Translate()))
 			{
 				Close();
 				comp.AccusePass(caseId);
 				return;
 			}
-			if (Widgets.ButtonText(new Rect(area.x + half + 6f, y, half, rowH), "RimToll.OptionRefuse".Translate()))
+			if (choices == 3 && Widgets.ButtonText(new Rect(area.x + width + 6f, y, width, rowH), "RimToll.PassWanted".Translate()))
+			{
+				Close();
+				comp.ArrestWanted(caseId);
+				return;
+			}
+			if (Widgets.ButtonText(new Rect(area.x + (choices - 1) * (width + 6f), y, width, rowH), "RimToll.OptionRefuse".Translate()))
 			{
 				Close();
 				comp.RefusePassage(caseId);

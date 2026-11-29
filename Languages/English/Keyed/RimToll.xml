@@ -109,6 +109,50 @@
   <RimToll.PunitiveLabel>Punitive expedition: {0}</RimToll.PunitiveLabel>
   <RimToll.PunitiveText>{0} has had enough of your toll.\n\nRather than pay you again, they have handed a purse to people of {1} to come and take back what you extorted. These ones are not here to fight: they are here to help themselves, and will leave as soon as their arms are full.\n\nYour valuables are within their reach.</RimToll.PunitiveText>
 
+  <!-- Avis de recherche -->
+  <RimToll.WantedLabel>Wanted: {0}</RimToll.WantedLabel>
+  <RimToll.WantedText>{0} wants {1} back, and is not saying why.\n\nThey expect {1} on your road within {3} days, in another faction's group and under another name. The face will be the same.\n\nIf you think they are in the group at your toll window, hand them over: {2} silver, paid at the post, and the thanks of {0}. Point at the wrong group and that group will remember it.</RimToll.WantedText>
+  <RimToll.OptionShowNotice>Look at the notice</RimToll.OptionShowNotice>
+  <RimToll.WantedTitle>WANTED</RimToll.WantedTitle>
+  <RimToll.WantedBy>by order of {0}</RimToll.WantedBy>
+  <RimToll.WantedKnownAs>Known as</RimToll.WantedKnownAs>
+  <RimToll.WantedReward>Reward</RimToll.WantedReward>
+  <RimToll.WantedRewardValue>{0} silver, paid at your toll post</RimToll.WantedRewardValue>
+  <RimToll.WantedFooter>Travels under another name, in another faction's group, and never holds the papers. At the toll window, the faces of the group are lined up under the pass. If this one is among them: denial stamp, then Wanted fugitive.</RimToll.WantedFooter>
+  <RimToll.WindowWantedHint>Wanted notice in force. The person wanted never holds the papers: check the faces below.</RimToll.WindowWantedHint>
+  <RimToll.WindowLineup>The group, bare-headed. Compare with the wanted notice.</RimToll.WindowLineup>
+  <RimToll.WindowWantedNotice>Wanted notice</RimToll.WindowWantedNotice>
+  <RimToll.WindowWantedNoticeTip>Open the wanted notice from {0} next to the papers. Both windows can be dragged.</RimToll.WindowWantedNoticeTip>
+  <RimToll.PassWanted>Wanted fugitive</RimToll.PassWanted>
+  <RimToll.MessageWantedCaught>{0} is pulled out of the group and handed over to {1}. The bounty of {2} silver is at the toll post, and the rest of the group goes on its way.</RimToll.MessageWantedCaught>
+  <RimToll.MessageWantedWrong>Nobody in the group from {0} matches the notice. Accused for nothing, they turn around and leave.</RimToll.MessageWantedWrong>
+  <RimToll.MessageWantedGone>{0}, wanted by {1}, was on your map and is gone. The bounty goes unclaimed.</RimToll.MessageWantedGone>
+  <RimToll.MessageWantedLapsed>The notice from {1} has run out. {0} took another road.</RimToll.MessageWantedLapsed>
+  <RimToll.DeserterLabel>Deserters: {0}</RimToll.DeserterLabel>
+  <RimToll.DeserterText>{0} is hunting deserters. Their ringleader, {1}, was a soldier until recently and still has the kit.\n\nThey expect the band on your road within {3} days, under another faction's colours and under other names. The face will be the same.\n\nHold them at your toll window and {0} pays {2} silver at the post. Let them through your toll, or let them walk past it, and you get all of it: a bomb left at your post, an armed attack, and some of them running at your people to blow themselves up.</RimToll.DeserterText>
+  <RimToll.DeserterTitle>DESERTER</RimToll.DeserterTitle>
+  <RimToll.DeserterFooter>Leads a band of deserters, under another name and another faction's colours, and never holds the papers. At the toll window, the faces of the group are lined up under the pass. If this one is among them: denial stamp, then Wanted fugitive. Once past your toll, they bomb and attack.</RimToll.DeserterFooter>
+  <RimToll.MessageDesertersCaught>{0} and the rest of the band are held at the post and handed over to {1}. The bounty of {2} silver is at the toll post.</RimToll.MessageDesertersCaught>
+  <RimToll.MessageDesertersGone>The deserters wanted by {1} were on your map and are gone. The bounty goes unclaimed.</RimToll.MessageDesertersGone>
+  <RimToll.DeserterStrikeLabel>Deserters</RimToll.DeserterStrikeLabel>
+  <RimToll.DeserterStrikeText>The travelers who just got past your toll were the deserters {0} warned you about. {1} and whoever is left of the band would rather not be remembered.\n\nThey turn on your colony.</RimToll.DeserterStrikeText>
+  <RimToll.DeserterStrikeBomb>What their bearer left at your toll post has just gone off.</RimToll.DeserterStrikeBomb>
+  <RimToll.DeserterStrikeKamikaze>At least one of them carries explosives and is running straight at your people. Stop them before they get close.</RimToll.DeserterStrikeKamikaze>
+  <RimToll.DeserterWarheadWarning>One more thing. The band left with a warhead, and a colony as rich as yours is worth using it on. If they get past your toll, one of them will carry it to your people: a blast twelve cells around them, then toxic fallout for two to three days.</RimToll.DeserterWarheadWarning>
+  <RimToll.DeserterStrikeWarhead>{0} has the warhead strapped on. If {0} reaches one of your people, they stop, shout and start to glow. A couple of seconds later the blast covers twelve cells around them, and toxic fallout follows. Killed before that, {0} does not explode.</RimToll.DeserterStrikeWarhead>
+  <RimToll.WarheadCry>Death to the Empire!</RimToll.WarheadCry>
+
+  <!-- Le percepteur -->
+  <RimToll.LevyLabel>The collector: {0}</RimToll.LevyLabel>
+  <RimToll.LevyText>{0} has written to you. The letter is polite, and it has a figure in it.\n\nBy their reckoning the road you tax is partly theirs. Your toll has taken in {1} silver since anyone last asked, and they want {2} of it.\n\nPay in full and they think better of you (+5 goodwill). Send half, {3} silver, and they do not (-8). Refuse and it costs 15, plus 50 points of grudge. No answer within two days counts as a refusal.\n\nThe silver is taken from your storage.</RimToll.LevyText>
+  <RimToll.LevyPayFull>Pay in full ({0} silver)</RimToll.LevyPayFull>
+  <RimToll.LevyPayHalf>Send half ({0} silver)</RimToll.LevyPayHalf>
+  <RimToll.LevyRefuse>Refuse</RimToll.LevyRefuse>
+  <RimToll.LevyNoSilver>Not enough silver in storage: {0}</RimToll.LevyNoSilver>
+  <RimToll.MessageLevyPaid>{0} has its share: {1} silver. No receipt was offered.</RimToll.MessageLevyPaid>
+  <RimToll.MessageLevyHalf>{0} counts the {1} silver twice and finds half missing both times.</RimToll.MessageLevyHalf>
+  <RimToll.MessageLevyRefused>{0} gets nothing from your toll, and writes that down.</RimToll.MessageLevyRefused>
+
   <!-- Inspecteur -->
   <RimToll.ReportToll>Settling the toll</RimToll.ReportToll>
 
@@ -195,7 +239,7 @@
   <RimToll.Guide.ZonesMarkWays>Mark ways in and out</RimToll.Guide.ZonesMarkWays>
   <RimToll.Guide.ZonesPaintStop>Paint the stop area</RimToll.Guide.ZonesPaintStop>
   <RimToll.Guide.ArrivalTitle>When a group arrives</RimToll.Guide.ArrivalTitle>
-  <RimToll.Guide.ArrivalBody>The group stops in front of the barrier and one of them walks to the post. A letter tells you they are waiting.\n\nFrom the letter you go to the window and read their papers, or you let them pass for free. At the window, the approval stamp lets you name your price: fair, firm or extortionate. The denial stamp lets you refuse passage, or accuse them of forgery if something on the paper looks wrong.\n\nWith Automatic toll set in the mod options, there is no letter and no window: the chosen price is asked the moment the letter would have come.\n\nTravelers stopped at a post are sent through its barrier. They leave by a marked way out on the other side. With none marked, and if their road did not cross the barrier, they leave by the map edge behind it. A barrier that only leads into a walled place sends nobody in: they pay and go around. Visitors and traders keep heading for your colony.\n\nIf they pay, the silver lands at the post. If their way goes through the barrier, someone clears it: the log is carried aside, the cones are stacked at the roadside. That is the nearest colonist who is free, from anywhere on the map. One of the travelers does it only when no colonist can come. The group walks through and the barrier is put back behind them.</RimToll.Guide.ArrivalBody>
+  <RimToll.Guide.ArrivalBody>The group stops in front of the barrier and one of them walks to the post. A letter tells you they are waiting.\n\nFrom the letter you go to the window and read their papers, or you let them pass for free. At the window, the approval stamp lets you name your price: fair, firm or extortionate. The denial stamp lets you refuse passage, or accuse them of forgery if something on the paper looks wrong. While a wanted notice is in force, it also lets you hand over the fugitive.\n\nWith Automatic toll set in the mod options, there is no letter and no window: the chosen price is asked the moment the letter would have come.\n\nTravelers stopped at a post are sent through its barrier. They leave by a marked way out on the other side. With none marked, and if their road did not cross the barrier, they leave by the map edge behind it. A barrier that only leads into a walled place sends nobody in: they pay and go around. Visitors and traders keep heading for your colony.\n\nIf they pay, the silver lands at the post. If their way goes through the barrier, someone clears it: the log is carried aside, the cones are stacked at the roadside. That is the nearest colonist who is free, from anywhere on the map. One of the travelers does it only when no colonist can come. The group walks through and the barrier is put back behind them.</RimToll.Guide.ArrivalBody>
   <RimToll.Guide.ArrivalHours>Hours before an unanswered letter waves the group through: {0}</RimToll.Guide.ArrivalHours>
   <RimToll.Guide.ArrivalMultiplier>Toll amount multiplier: x{0}</RimToll.Guide.ArrivalMultiplier>
   <RimToll.Guide.ArrivalAuto>Automatic toll: {0}</RimToll.Guide.ArrivalAuto>
@@ -206,6 +250,11 @@
   <RimToll.Guide.GrudgeBody>Every faction remembers what your toll cost it. Paying leaves a grudge that grows with the price: small when fair, the largest of all when extortionate. Refusing your price, being turned away or wrongly accused leaves a big one. Fear at the post adds a little to every payment. Waving a group through for free eases it.\n\nGrudges fade by 15 points a day. From 90 points, the faction may send a punitive expedition, which settles most of the grudge along with the account.</RimToll.Guide.GrudgeBody>
   <RimToll.Guide.GrudgeLine>{0}: grudge {1}, tolls paid {3}, silver paid {2}</RimToll.Guide.GrudgeLine>
   <RimToll.Guide.GrudgeNone>No faction has met your toll yet</RimToll.Guide.GrudgeNone>
+  <RimToll.Guide.EventsTitle>Events</RimToll.Guide.EventsTitle>
+  <RimToll.Guide.EventsBody>Besides ordinary groups, several things can happen at a toll. Each has its own switch in the mod options.\n\nArmy on the march. An army heading for another faction asks to pass. Whatever you answer, the faction it is marching on hears of it.\n\nForged papers. A convoy shows papers with something wrong on them. Catch it at the window and they drop their packs and run. Miss it and a raid follows a few days later.\n\nPunitive expedition. A faction whose grudge reaches 90 points pays raiders to come and help themselves to your valuables.\n\nWanted notice. A faction sends you the likeness of someone it is after. Within four days they cross your map in another faction's group, under another name. They never hold the papers, so the likeness on the pass is someone else. While a notice is in force, the window lines up the faces of the whole group under the pass. If the wanted face is among them, use the denial stamp, then Wanted fugitive. Right, and the bounty lands at the post. Wrong, and the group leaves angry. The notice can be read again from the window. None comes while Automatic toll is on.\n\nDeserters. With Royalty, the Empire also sends notices for deserters. The whole group is then the band, under another faction's colours. Hand it over at the window for a larger bounty. If it gets past your toll, paid or not, a bomb goes off at the post where their bearer stood, the band attacks your colony, and about one in three of them runs at your colonists to blow up next to them. Shot before they get close, those do not explode. Turned back at the barrier, the band just leaves. With Vanilla Factions Expanded - Empire, the band drops its disguise for that mod's deserter armor and helmet when it turns on you.\n\nThe warhead. In a colony worth 250000 or more, one deserter notice in two says the band carries a warhead. It never does in a medieval world: with Medieval Overhaul, with a medieval player faction, or with World Tech Level set below industrial. One of the runners then has it strapped on, and their health tab says so. If they reach a colonist, they stop, shout and glow brighter for a couple of seconds: time to kill them or run. Then the blast covers twelve cells around them and toxic fallout settles for two to three days. With Vanilla Factions Expanded - Deserters, the carrier wears that mod's bomb pack, and it stays on the body if they are killed before the blast.\n\nThe collector. Once your toll has taken in 400 silver, a faction may claim a fifth of it, up to 1000. Paying in full is worth 5 goodwill. Sending half costs 8. Refusing costs 15 and adds 50 points of grudge. Two days without an answer count as a refusal. The silver is taken from your storage.</RimToll.Guide.EventsBody>
+  <RimToll.Guide.EventsWanted>Wanted notice in force: {0}, from {1}, {2} silver</RimToll.Guide.EventsWanted>
+  <RimToll.Guide.EventsSinceLevy>Toll taken in since the last claim: {0} silver (a claim needs {1})</RimToll.Guide.EventsSinceLevy>
+  <RimToll.Guide.ShowNotice>Show the wanted notice</RimToll.Guide.ShowNotice>
   <RimToll.Guide.DiagTitle>Why does nobody stop?</RimToll.Guide.DiagTitle>
   <RimToll.Guide.DiagBody>Groups come at the storyteller's pace. If one walked past your toll without stopping, the usual reasons are listed below.</RimToll.Guide.DiagBody>
   <RimToll.Guide.DiagReach>Groups can walk to a post from the map edge</RimToll.Guide.DiagReach>
@@ -228,7 +277,7 @@
   <RimToll.Settings.BoothCost>Toll post cost (silver)</RimToll.Settings.BoothCost>
   <RimToll.Settings.BoothCostTip>Silver needed to build a toll post. At 0 it costs nothing.</RimToll.Settings.BoothCostTip>
   <RimToll.Settings.AutoToll>Automatic toll</RimToll.Settings.AutoToll>
-  <RimToll.Settings.AutoTollTip>Asks every group that stops at a post for the price picked here, with no letter and no window. They still pay, turn back or force their way through. Nobody reads the papers, so forged ones go unnoticed, and nobody hears an offer to work off the toll. Armies and beggars still wait for your answer.</RimToll.Settings.AutoTollTip>
+  <RimToll.Settings.AutoTollTip>Asks every group that stops at a post for the price picked here, with no letter and no window. They still pay, turn back or force their way through. Nobody reads the papers, so forged ones go unnoticed, and nobody hears an offer to work off the toll. Armies and beggars still wait for your answer. No wanted notice comes while this is on.</RimToll.Settings.AutoTollTip>
   <RimToll.Settings.AutoToll0>Off</RimToll.Settings.AutoToll0>
   <RimToll.Settings.AutoToll1>Fair price</RimToll.Settings.AutoToll1>
   <RimToll.Settings.AutoToll2>Firm price</RimToll.Settings.AutoToll2>
@@ -249,6 +298,10 @@
   <RimToll.Settings.PunitiveEventTip>A faction whose grudge against your toll reaches 90 points may send a punitive expedition. When off, this event never fires.</RimToll.Settings.PunitiveEventTip>
   <RimToll.Settings.FalseConvoyEvent>Convoys with forged papers</RimToll.Settings.FalseConvoyEvent>
   <RimToll.Settings.FalseConvoyEventTip>A convoy that shows forged papers at the window. When off, this event never fires and every paper is genuine.</RimToll.Settings.FalseConvoyEventTip>
+  <RimToll.Settings.WantedEvent>Wanted notices</RimToll.Settings.WantedEvent>
+  <RimToll.Settings.WantedEventTip>A faction sends the likeness of someone it is after. Within four days they cross your map in another faction's group, under another name. Hand them over at the window for a bounty of 200 to 500 silver. With Royalty, the Empire also sends notices for deserters: the whole group is the band, the bounty is 400 to 800 silver, and if they get past your toll they bomb your post and attack your colony, some of them as walking bombs. In a colony worth 250000 or more, one such notice in two warns that the band carries a warhead. Never in a medieval world: not with Medieval Overhaul, not with a medieval player faction, not with World Tech Level set below industrial. No notice comes while Automatic toll is on or travelers are not charged. When off, this event never fires.</RimToll.Settings.WantedEventTip>
+  <RimToll.Settings.CollectorEvent>The collector</RimToll.Settings.CollectorEvent>
+  <RimToll.Settings.CollectorEventTip>Once your toll has taken in 400 silver since the last claim, a faction may claim a fifth of it, up to 1000. You pay, send half or refuse. When off, this event never fires.</RimToll.Settings.CollectorEventTip>
   <RimToll.Settings.RequireOfficer>Require a colonist at the window</RimToll.Settings.RequireOfficer>
   <RimToll.Settings.RequireOfficerTip>The papers no longer open straight from the letter. You pick who to send, they walk to the post, and the window only opens once they get there.</RimToll.Settings.RequireOfficerTip>
   <RimToll.Settings.OpenGuide>Open the guide</RimToll.Settings.OpenGuide>

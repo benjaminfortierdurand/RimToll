@@ -31,4 +31,29 @@
     <label>wrongly accused of forgery</label>
   </HistoryEventDef>
 
+  <HistoryEventDef>
+    <defName>RimToll_WrongArrest</defName>
+    <label>wrongly accused of hiding a fugitive</label>
+  </HistoryEventDef>
+
+  <HistoryEventDef>
+    <defName>RimToll_FugitiveCaught</defName>
+    <label>fugitive handed over at a toll post</label>
+  </HistoryEventDef>
+
+  <HistoryEventDef>
+    <defName>RimToll_LevyPaid</defName>
+    <label>share of the toll paid</label>
+  </HistoryEventDef>
+
+  <HistoryEventDef>
+    <defName>RimToll_LevyShorted</defName>
+    <label>share of the toll paid by half</label>
+  </HistoryEventDef>
+
+  <HistoryEventDef>
+    <defName>RimToll_LevyRefused</defName>
+    <label>share of the toll refused</label>
+  </HistoryEventDef>
+
 </Defs>

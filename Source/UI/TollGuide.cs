@@ -86,6 +86,11 @@ namespace RimToll.UI
 			},
 			new GuideChapter { key = "Price", art = Art("Price"), checks = PriceLines },
 			new GuideChapter { key = "Grudge", art = Art("Grudge"), advanced = true, checks = GrudgeLines },
+			new GuideChapter
+			{
+				key = "Events", art = Art("Events"), advanced = true, checks = EventLines,
+				actions = { new GuideAction { label = "RimToll.Guide.ShowNotice", act = ShowNotice, enabled = m => GameComponent_TollState.Instance?.Wanted != null } },
+			},
 			new GuideChapter { key = "Diag", diagnostic = true, checks = Diagnose },
 		};
 
@@ -270,6 +275,31 @@ namespace RimToll.UI
 			}
 			if (lines.Count == 0) lines.Add(new GuideCheck(L("GrudgeNone"), true, GuideLine.Info));
 			lines.Add(OnOff("RimToll.Settings.PunitiveEvent", RimTollMod.Settings.punitiveEvent));
+			return lines;
+		}
+
+		private static void ShowNotice(Map map)
+		{
+			Find.WindowStack.TryRemove(typeof(Window_TollGuide));
+			Dialog_TollWanted.Open();
+		}
+
+		private static List<GuideCheck> EventLines(Map map)
+		{
+			RimTollSettings s = RimTollMod.Settings;
+			var lines = new List<GuideCheck>
+			{
+				OnOff("RimToll.Settings.ArmyEvent", s.armyEvent),
+				OnOff("RimToll.Settings.FalseConvoyEvent", s.falseConvoyEvent),
+				OnOff("RimToll.Settings.PunitiveEvent", s.punitiveEvent),
+				OnOff("RimToll.Settings.WantedEvent", s.wantedEvent),
+				OnOff("RimToll.Settings.CollectorEvent", s.collectorEvent),
+			};
+			GameComponent_TollState comp = GameComponent_TollState.Instance;
+			if (map == null || comp == null) return lines;
+			TollWanted w = comp.Wanted;
+			if (w != null) lines.Add(new GuideCheck("RimToll.Guide.EventsWanted".Translate(w.name, w.issuer?.Name ?? "?", w.bounty), true, GuideLine.Info));
+			lines.Add(new GuideCheck("RimToll.Guide.EventsSinceLevy".Translate(comp.CollectedSinceLevy, IncidentWorker_Collector.MinCollected), true, GuideLine.Info));
 			return lines;
 		}
 

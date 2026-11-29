@@ -36,4 +36,13 @@
     <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
   </JobDef>
 
+  <JobDef>
+    <defName>RimToll_Kamikaze</defName>
+    <driverClass>RimToll.Jobs.JobDriver_Kamikaze</driverClass>
+    <reportString>running at someone with a bomb.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <suspendable>false</suspendable>
+    <allowOpportunisticPrefix>false</allowOpportunisticPrefix>
+  </JobDef>
+
 </Defs>

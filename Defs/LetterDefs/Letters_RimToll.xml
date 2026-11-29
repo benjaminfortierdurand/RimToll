@@ -6,4 +6,14 @@
     <letterClass>RimToll.Letters.ChoiceLetter_TollDemand</letterClass>
   </LetterDef>
 
+  <LetterDef ParentName="PositiveEvent">
+    <defName>RimToll_WantedLetter</defName>
+    <letterClass>RimToll.Letters.ChoiceLetter_TollWanted</letterClass>
+  </LetterDef>
+
+  <LetterDef ParentName="NegativeEvent">
+    <defName>RimToll_LevyLetter</defName>
+    <letterClass>RimToll.Letters.ChoiceLetter_TollLevy</letterClass>
+  </LetterDef>
+
 </Defs>
