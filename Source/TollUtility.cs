@@ -230,7 +230,7 @@ namespace RimToll
 					}
 					bool near = CrossesBarrier(b, route, walked ? 1 : LineMargin);
 					bool painted = b.PaintedNear(route, walked ? PathMargin : LineMargin);
-					bool entered = b.WayNear(from, EntryReach);
+					bool entered = b.WayInNear(from, EntryReach);
 					bool stopped = near || painted || entered;
 					if (Prefs.DevMode)
 					{
@@ -801,7 +801,7 @@ namespace RimToll
 			return c.InBounds(map) && c.Standable(map) && !c.Roofed(map) && !c.Fogged(map);
 		}
 
-		public static List<IntVec3> WayCells(Map map, Building_TollBooth only = null)
+		public static List<IntVec3> WayCells(Map map, Building_TollBooth only = null, int role = Building_TollBooth.WayAny, int route = 0)
 		{
 			var cells = new List<IntVec3>();
 			var posts = new List<Building_TollBooth>();
@@ -823,7 +823,7 @@ namespace RimToll
 				if (!EntryOk(map, c)) continue;
 				for (int i = 0; i < posts.Count; i++)
 				{
-					if (!posts[i].Way(c)) continue;
+					if (!posts[i].WayFits(c, role, route)) continue;
 					cells.Add(c);
 					break;
 				}
@@ -848,16 +848,73 @@ namespace RimToll
 			return low && high;
 		}
 
-		public static bool TryFindRoadEntry(Map map, out IntVec3 entry)
+		public static bool WaysPaired(Building_TollBooth post)
+		{
+			if (post == null || !post.Spawned) return false;
+			int used = post.RoutesUsed;
+			if (used == 0) return WaysOnBothSides(post);
+			Building barrier = BarrierFor(post, post.Position);
+			if (barrier == null) return false;
+			bool any = false;
+			for (int r = 1; r <= used; r++)
+			{
+				List<IntVec3> ins = WayCells(post.Map, post, Building_TollBooth.WayIn, r);
+				if (ins.Count == 0) continue;
+				any = true;
+				List<IntVec3> outs = WayCells(post.Map, post, Building_TollBooth.WayOut, r);
+				bool paired = false;
+				for (int i = 0; i < ins.Count && !paired; i++)
+				{
+					int side = SideOf(barrier, ins[i]);
+					if (side == 0) continue;
+					for (int j = 0; j < outs.Count && !paired; j++)
+					{
+						if (SideOf(barrier, outs[j]) == -side) paired = true;
+					}
+				}
+				if (!paired) return false;
+			}
+			return any;
+		}
+
+		public static int EntryRoute(Building booth, IntVec3 entry)
+		{
+			if (!(booth is Building_TollBooth post) || !post.Spawned || !entry.IsValid || !post.WayInNear(entry, EntryReach)) return -1;
+			return post.RouteIn(entry, EntryReach);
+		}
+
+		private static IntVec3 ClosestReachable(Pawn pawn, List<IntVec3> cells)
+		{
+			if (cells == null || cells.Count == 0) return IntVec3.Invalid;
+			IntVec3 from = pawn.Position;
+			cells.Sort((a, b) => a.DistanceToSquared(from).CompareTo(b.DistanceToSquared(from)));
+			for (int i = 0; i < cells.Count && i < MaxEdgeTries; i++)
+			{
+				if (pawn.CanReach(cells[i], PathEndMode.OnCell, Danger.Deadly)) return cells[i];
+			}
+			return IntVec3.Invalid;
+		}
+
+		public static IntVec3 WayOutFor(Pawn pawn, Building_TollBooth post, int route)
+		{
+			if (pawn == null || !pawn.Spawned || post == null || !post.Spawned || !post.Active || post.Map != pawn.Map || !post.HasWays) return IntVec3.Invalid;
+			Map map = pawn.Map;
+			IntVec3 c = route > 0 ? ClosestReachable(pawn, WayCells(map, post, Building_TollBooth.WayOut, route)) : IntVec3.Invalid;
+			if (!c.IsValid) c = ClosestReachable(pawn, WayCells(map, post, Building_TollBooth.WayOut));
+			return c;
+		}
+
+		public static bool TryFindRoadEntry(Map map, out IntVec3 entry, System.Predicate<IntVec3> extra = null)
 		{
 			entry = IntVec3.Invalid;
-			List<IntVec3> cells = WayCells(map);
+			List<IntVec3> cells = WayCells(map, null, Building_TollBooth.WayIn);
 			for (int tries = 0; tries < MaxEdgeTries && cells.Count > 0; tries++)
 			{
 				int i = Rand.Range(0, cells.Count);
 				IntVec3 c = cells[i];
 				cells.RemoveAt(i);
 				if (!map.reachability.CanReachColony(c)) continue;
+				if (extra != null && !extra(c)) continue;
 				entry = c;
 				if (Prefs.DevMode) Log.Message("[RimToll] A group comes in by a marked way at " + c + ".");
 				return true;
@@ -865,7 +922,21 @@ namespace RimToll
 			return false;
 		}
 
-		public static IntVec3 DestThroughGate(Building booth, IntVec3 waitSpot, IntVec3 dest, Map map)
+		private static IntVec3 ExitThrough(Map map, Building barrier, int side, IntVec3 waitSpot, List<IntVec3> exits)
+		{
+			exits.RemoveAll(c => SideOf(barrier, c) != -side);
+			for (int tries = 0; tries < MaxEdgeTries && exits.Count > 0; tries++)
+			{
+				int i = Rand.Range(0, exits.Count);
+				IntVec3 c = exits[i];
+				exits.RemoveAt(i);
+				List<IntVec3> through = WalkedPath(map, waitSpot, c, null);
+				if (through != null && PassesGate(through, barrier)) return c;
+			}
+			return IntVec3.Invalid;
+		}
+
+		public static IntVec3 DestThroughGate(Building booth, IntVec3 waitSpot, IntVec3 dest, Map map, IntVec3 entry)
 		{
 			if (!dest.IsValid || !waitSpot.IsValid) return dest;
 			Building barrier = BarrierFor(booth, waitSpot);
@@ -875,19 +946,13 @@ namespace RimToll
 			bool? leadsOut = null;
 			IntVec3 found = IntVec3.Invalid;
 			bool byPaint = false;
+			int route = 0;
 			if (booth is Building_TollBooth post && post.HasWays)
 			{
-				List<IntVec3> exits = WayCells(map, post);
-				exits.RemoveAll(c => SideOf(barrier, c) != -side);
-				if (exits.Count > 0) leadsOut = OpensOntoMap(map, barrier, side);
-				for (int tries = 0; leadsOut == true && tries < MaxEdgeTries && exits.Count > 0 && !found.IsValid; tries++)
-				{
-					int i = Rand.Range(0, exits.Count);
-					IntVec3 c = exits[i];
-					exits.RemoveAt(i);
-					List<IntVec3> through = WalkedPath(map, waitSpot, c, null);
-					if (through != null && PassesGate(through, barrier)) found = c;
-				}
+				route = post.RouteIn(entry, EntryReach);
+				if (WayCells(map, post, Building_TollBooth.WayOut).Count > 0) leadsOut = OpensOntoMap(map, barrier, side);
+				if (leadsOut == true && route > 0) found = ExitThrough(map, barrier, side, waitSpot, WayCells(map, post, Building_TollBooth.WayOut, route));
+				if (leadsOut == true && !found.IsValid) found = ExitThrough(map, barrier, side, waitSpot, WayCells(map, post, Building_TollBooth.WayOut));
 				byPaint = found.IsValid;
 			}
 			if (!found.IsValid)
@@ -919,7 +984,8 @@ namespace RimToll
 			if (Prefs.DevMode)
 			{
 				Log.Message("[RimToll] Group waiting at " + waitSpot + " was heading to " + dest + ": "
-					+ (found.IsValid ? "exit moved to " + found + (byPaint ? ", a marked way across the barrier" : ", behind the barrier")
+					+ (route > 0 ? "came in by way in " + route + ", " : "")
+					+ (found.IsValid ? "exit moved to " + found + (byPaint ? ", a marked way out across the barrier" : ", behind the barrier")
 						: (leadsOut == true ? "no way through found, exit kept" : "the barrier leads into a closed place, exit kept")) + ".");
 			}
 			return found.IsValid ? found : dest;

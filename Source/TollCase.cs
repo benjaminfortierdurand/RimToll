@@ -37,6 +37,7 @@ namespace RimToll
 		public Buildings.Building_TollLogBarrier gate;
 		public int gateDeadline;
 		public bool forced;
+		public IntVec3 entry = IntVec3.Invalid;
 
 		public bool LordAlive => lord != null && lord.ownedPawns.Count > 0;
 
@@ -69,6 +70,7 @@ namespace RimToll
 			Scribe_Values.Look(ref demandLevel, "demandLevel");
 			Scribe_Values.Look(ref fear, "fear");
 			Scribe_Values.Look(ref deadlineTick, "deadlineTick");
+			Scribe_Values.Look(ref entry, "entry", IntVec3.Invalid);
 			Scribe_References.Look(ref gate, "gate");
 			Scribe_Values.Look(ref gateDeadline, "gateDeadline");
 			Scribe_Values.Look(ref forced, "forced");

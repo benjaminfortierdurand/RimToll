@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RimToll.AI;
+using RimToll.Buildings;
 using RimToll.Letters;
 using UnityEngine;
 using Verse;
@@ -27,6 +28,7 @@ namespace RimToll
 		private readonly List<Lord> pendingOpens = new List<Lord>();
 		private List<int> pendingRestores = new List<int>();
 		private List<int> gateWaits = new List<int>();
+		private List<TollExit> exits = new List<TollExit>();
 		private int nextId = 1;
 		private int totalCollected;
 		private int lastRecruitOfferTick = -999999;
@@ -401,6 +403,7 @@ namespace RimToll
 				DemandToll(id, auto - 1);
 				return;
 			}
+			if (c.pass != null) MoteMaker.ThrowText(c.booth.DrawPos + new Vector3(0f, 0f, 0.8f), c.map, "RimToll.PapersAsk".Translate(), 3.9f);
 			int timeout = (RimTollMod.Settings?.letterHours ?? RimTollSettings.DefLetterHours) * 2500;
 			c.deadlineTick = Find.TickManager.TicksGame + timeout;
 			if (c.isArmy) SendArmyLetter(c);
@@ -452,6 +455,7 @@ namespace RimToll
 				booth = booth,
 				originalJob = lord.LordJob,
 				payer = payer,
+				entry = payer.Position,
 				baseAmount = baseAmount,
 				amount = baseAmount,
 				payInKind = inKind,
@@ -494,7 +498,7 @@ namespace RimToll
 			IntVec3 waitSpot = TollUtility.FindWaitSpot(c.booth, old.ownedPawns[0].Position, map);
 			if (dest.IsValid && old.LordJob is LordJob_TravelAndExit)
 			{
-				IntVec3 through = TollUtility.DestThroughGate(c.booth, waitSpot, dest, map);
+				IntVec3 through = TollUtility.DestThroughGate(c.booth, waitSpot, dest, map, c.entry);
 				if (through != dest)
 				{
 					try
@@ -1143,6 +1147,41 @@ namespace RimToll
 			}
 		}
 
+		private void RememberExit(TollCase c, List<Pawn> pawns)
+		{
+			int route = TollUtility.EntryRoute(c.booth, c.entry);
+			if (route < 0) return;
+			for (int i = 0; i < pawns.Count; i++)
+			{
+				Pawn p = pawns[i];
+				exits.RemoveAll(e => e.pawn == p);
+				exits.Add(new TollExit { pawn = p, booth = c.booth, route = route });
+			}
+			if (Prefs.DevMode)
+			{
+				Log.Message("[RimToll] Group from " + (c.faction?.Name ?? "?") + " came in at " + c.entry + " and will leave by "
+					+ (route > 0 ? "way out " + route : "a marked way out") + ".");
+			}
+		}
+
+		private void PruneExits()
+		{
+			exits.RemoveAll(e => e == null || e.pawn == null || !e.pawn.Spawned || e.pawn.Dead || e.booth == null || !e.booth.Spawned);
+		}
+
+		public IntVec3 ExitFor(Pawn pawn)
+		{
+			if (exits.Count == 0 || pawn == null) return IntVec3.Invalid;
+			TollExit found = null;
+			for (int i = 0; i < exits.Count && found == null; i++)
+			{
+				if (exits[i].pawn == pawn) found = exits[i];
+			}
+			if (found == null) return IntVec3.Invalid;
+			if (pawn.Faction == null || pawn.Faction.IsPlayer || pawn.HostileTo(Faction.OfPlayer) || pawn.IsPrisoner) return IntVec3.Invalid;
+			return TollUtility.WayOutFor(pawn, found.booth as Building_TollBooth, found.route);
+		}
+
 		private void RestoreLord(TollCase c)
 		{
 			if (c == null) return;
@@ -1157,6 +1196,7 @@ namespace RimToll
 				return;
 			}
 			List<Pawn> pawns = old.ownedPawns.ToList();
+			if (!(c.originalJob is LordJob_TravelAndExit)) RememberExit(c, pawns);
 			old.RemoveAllPawns();
 			map.lordManager.RemoveLord(old);
 			SuppressPatch = true;
@@ -1272,6 +1312,7 @@ namespace RimToll
 			int now = Find.TickManager.TicksGame;
 			if (gateWaits.Count > 0 && now % GateCheckInterval == 0) CheckGateWaits(now);
 			if (now % CheckInterval != 0) return;
+			if (exits.Count > 0) PruneExits();
 			for (int i = threats.Count - 1; i >= 0; i--)
 			{
 				if (now < threats[i].fireTick) continue;
@@ -1327,6 +1368,8 @@ namespace RimToll
 			Scribe_Collections.Look(ref pendingSwaps, "pendingSwaps", LookMode.Value);
 			Scribe_Collections.Look(ref pendingRestores, "pendingRestores", LookMode.Value);
 			Scribe_Collections.Look(ref gateWaits, "gateWaits", LookMode.Value);
+			if (Scribe.mode == LoadSaveMode.Saving) PruneExits();
+			Scribe_Collections.Look(ref exits, "exits", LookMode.Deep);
 			Scribe_Values.Look(ref nextId, "nextId", 1);
 			Scribe_Values.Look(ref totalCollected, "totalCollected");
 			Scribe_Values.Look(ref lastRecruitOfferTick, "lastRecruitOfferTick", -999999);
@@ -1349,6 +1392,8 @@ namespace RimToll
 				if (pendingSwaps == null) pendingSwaps = new List<int>();
 				if (pendingRestores == null) pendingRestores = new List<int>();
 				if (gateWaits == null) gateWaits = new List<int>();
+				if (exits == null) exits = new List<TollExit>();
+				exits.RemoveAll(e => e == null || e.pawn == null || e.booth == null);
 				cases.RemoveAll(c => c == null || c.map == null);
 			}
 		}

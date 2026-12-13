@@ -54,6 +54,7 @@
   <RimToll.WindowRecruit>{0} offers {1} days of work instead of paying.</RimToll.WindowRecruit>
   <RimToll.WindowLookAtGroup>Look at them</RimToll.WindowLookAtGroup>
   <RimToll.WindowLookAtGroupTip>Jump to the group and select everyone in it, to check names, faces and headcount against the paper. The window stays open and can be dragged out of the way.</RimToll.WindowLookAtGroupTip>
+  <RimToll.PapersAsk>Papers.</RimToll.PapersAsk>
   <RimToll.PassTitle>TRAVEL PASS</RimToll.PassTitle>
   <RimToll.PassHolder>Bearer</RimToll.PassHolder>
   <RimToll.PassCount>Declared party</RimToll.PassCount>
@@ -165,19 +166,22 @@
   <RimToll.GizmoShowMarker>Show marker</RimToll.GizmoShowMarker>
   <RimToll.GizmoShowMarkerDesc>Show or hide the marker. The toll keeps working either way.</RimToll.GizmoShowMarkerDesc>
   <RimToll.GizmoZones>Toll zones</RimToll.GizmoZones>
-  <RimToll.GizmoZonesDesc>Two things you can paint. Both are optional.\n\nStop area: where travelers get stopped. With nothing painted, travelers are stopped anywhere on the map.\n\nWays in and out: stretches of map edge where travelers come in and leave. A group comes in by one, settles at the post, crosses the barrier and leaves by one on the other side. With nothing marked, the game picks where they come in.\n\nVisitors and traders always stop, and come in where the game sends them.</RimToll.GizmoZonesDesc>
+  <RimToll.GizmoZonesDesc>Two things you can paint. Both are optional.\n\nStop area: where travelers get stopped. With nothing painted, travelers are stopped anywhere on the map.\n\nWays in and out: stretches of map edge, numbered. Travelers come in by a way in, settle at the post, cross the barrier and leave by the way out with the same number, on the other side. Way in 1 goes to way out 1, way in 2 to way out 2. With nothing marked, the game picks where they come in.\n\nVisitors and traders always stop. They come in by a way in too, and when their visit is over they leave by the way out with the same number.</RimToll.GizmoZonesDesc>
   <RimToll.GizmoBarrier>Build barrier</RimToll.GizmoBarrier>
   <RimToll.GizmoBarrierDesc>Pick a toll barrier and place it. A post with no barrier within {0} cells stops nobody.</RimToll.GizmoBarrierDesc>
   <RimToll.ZonesPaintStop>Stop area: paint</RimToll.ZonesPaintStop>
   <RimToll.ZonesEraseStop>Stop area: erase</RimToll.ZonesEraseStop>
-  <RimToll.ZonesMarkWays>Ways in and out: mark on the map edge</RimToll.ZonesMarkWays>
+  <RimToll.ZonesMarkWayIn>Way in {0}: mark on the map edge</RimToll.ZonesMarkWayIn>
+  <RimToll.ZonesMarkWayOut>Way out {0}: mark on the map edge</RimToll.ZonesMarkWayOut>
   <RimToll.ZonesEraseWays>Ways in and out: erase</RimToll.ZonesEraseWays>
   <RimToll.ToolStopAdd>Paint stop area</RimToll.ToolStopAdd>
   <RimToll.ToolStopAddDesc>Drag over the ground where travelers should be stopped. A group whose way crosses the area, give or take 3 cells, is sent to the post. Shown in ochre.</RimToll.ToolStopAddDesc>
   <RimToll.ToolStopErase>Erase stop area</RimToll.ToolStopErase>
   <RimToll.ToolStopEraseDesc>Drag to remove cells from the stop area. With nothing left, travelers are stopped anywhere on the map.</RimToll.ToolStopEraseDesc>
-  <RimToll.ToolWaysAdd>Mark ways in and out</RimToll.ToolWaysAdd>
-  <RimToll.ToolWaysAddDesc>Drag along the map edge, inside the 10 cells where nothing can be built. Travelers come in by a marked stretch and leave by one on the other side of the barrier. Mark several stretches for several ways in and out. Shown in teal.</RimToll.ToolWaysAddDesc>
+  <RimToll.ToolWayInAdd>Mark way in {0}</RimToll.ToolWayInAdd>
+  <RimToll.ToolWayInAddDesc>Drag along the map edge, inside the 10 cells where nothing can be built. Travelers come in here, settle at the post, cross the barrier and leave by way out {0}. Mark way out {0} on the other side of the barrier. Shown in teal.</RimToll.ToolWayInAddDesc>
+  <RimToll.ToolWayOutAdd>Mark way out {0}</RimToll.ToolWayOutAdd>
+  <RimToll.ToolWayOutAddDesc>Drag along the map edge, inside the 10 cells where nothing can be built. Groups that came in by way in {0} leave here once they have crossed the barrier. With no way out {0} on the other side, they leave by any way out there. Shown in purple.</RimToll.ToolWayOutAddDesc>
   <RimToll.ToolWaysErase>Erase ways in and out</RimToll.ToolWaysErase>
   <RimToll.ToolWaysEraseDesc>Drag along the map edge to remove marked stretches. With none left, the game picks where travelers come in.</RimToll.ToolWaysEraseDesc>
   <RimToll.StopEverywhere>Stops travelers: anywhere on the map</RimToll.StopEverywhere>
@@ -185,6 +189,8 @@
   <RimToll.WaysNone>Ways in and out: wherever the game sends them</RimToll.WaysNone>
   <RimToll.ZoneLabelStop>Stop area</RimToll.ZoneLabelStop>
   <RimToll.ZoneLabelWays>Way in / out</RimToll.ZoneLabelWays>
+  <RimToll.ZoneLabelWayIn>Way in {0}</RimToll.ZoneLabelWayIn>
+  <RimToll.ZoneLabelWayOut>Way out {0}</RimToll.ZoneLabelWayOut>
   <RimToll.WaysMarked>Ways in and out: marked on the map edge (cells: {0})</RimToll.WaysMarked>
   <RimToll.MarkerHidden>Marker hidden.</RimToll.MarkerHidden>
   <RimToll.BoothPaired>Shares Collect toll and its zones with another post at the same barrier</RimToll.BoothPaired>
@@ -234,8 +240,8 @@
   <RimToll.Guide.BarrierEnds>Something solid at both ends of every barrier</RimToll.Guide.BarrierEnds>
   <RimToll.Guide.BarrierBothSides>A toll post on each side of every barrier</RimToll.Guide.BarrierBothSides>
   <RimToll.Guide.ZonesTitle>Toll zones</RimToll.Guide.ZonesTitle>
-  <RimToll.Guide.ZonesBody>Select a post and press Toll zones. There are two zones to paint, and you can ignore both.\n\nWays in and out, in teal. Drag along the map edge to mark a stretch. Travelers then come in by a marked stretch, stop at the barrier, settle, cross it and leave by a marked stretch on the other side. Mark stretches on both sides of the barrier, as many as you like. With none marked, the game picks where they come in.\n\nStop area, in ochre. Paint it and only travelers whose way crosses it are stopped. A group that came in by a marked way is stopped either way, and so is a group whose way goes through the barrier. With nothing painted, travelers are stopped anywhere on the map.\n\nVisitors and traders ignore both zones. They come in where the game sends them, and always stop. Armies and convoys with forged papers always come to the post too.</RimToll.Guide.ZonesBody>
-  <RimToll.Guide.ZonesBothSides>Ways in and out marked on both sides of the barrier</RimToll.Guide.ZonesBothSides>
+  <RimToll.Guide.ZonesBody>Select a post and press Toll zones. There are two zones to paint, and you can ignore both.\n\nWays in and out, numbered. Ways in are teal, ways out purple. Pick Way in 1 and drag along the map edge on one side of the barrier, then Way out 1 on the other side. Travelers come in by way in 1, stop at the barrier, settle, cross it and leave by way out 1. Add Way in 2 and Way out 2 for a second road, for example the same road the other way round. A group with no way out of its number across the barrier leaves by any way out there. With none marked, the game picks where they come in.\n\nStop area, in ochre. Paint it and only travelers whose way crosses it are stopped. A group that came in by a way in is stopped either way, and so is a group whose way goes through the barrier. With nothing painted, travelers are stopped anywhere on the map.\n\nVisitors and traders ignore the stop area and always stop. They come in by a way in too, and when their visit is over they leave by the way out with the same number. So do RimMarket shoppers. Armies and convoys with forged papers always come to the post too.</RimToll.Guide.ZonesBody>
+  <RimToll.Guide.ZonesPaired>Each way in has its way out on the other side of the barrier</RimToll.Guide.ZonesPaired>
   <RimToll.Guide.ZonesMarkWays>Mark ways in and out</RimToll.Guide.ZonesMarkWays>
   <RimToll.Guide.ZonesPaintStop>Paint the stop area</RimToll.Guide.ZonesPaintStop>
   <RimToll.Guide.ArrivalTitle>When a group arrives</RimToll.Guide.ArrivalTitle>

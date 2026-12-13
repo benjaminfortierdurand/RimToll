@@ -145,7 +145,8 @@ namespace RimToll.UI
 					Find.WindowStack.TryRemove(typeof(Window_TollGuide));
 					Find.Selector.ClearSelection();
 					Find.Selector.Select(posts[0], playSound: false, forceDesignatorDeselect: false);
-					Find.DesignatorManager.Select(posts[0].Tool(layer, true));
+					if (layer == Building_TollBooth.LayerWays) posts[0].PickZones();
+					else Find.DesignatorManager.Select(posts[0].Tool(layer, 0, true));
 				},
 			};
 		}
@@ -217,7 +218,7 @@ namespace RimToll.UI
 			List<Building_TollBooth> marked = posts.Where(p => p.HasWays).ToList();
 			var lines = new List<GuideCheck>
 			{
-				new GuideCheck(L("ZonesBothSides"), marked.Count > 0 && marked.All(TollUtility.WaysOnBothSides), GuideLine.Optional),
+				new GuideCheck(L("ZonesPaired"), marked.Count > 0 && marked.All(TollUtility.WaysPaired), GuideLine.Optional),
 			};
 			for (int i = 0; i < posts.Count; i++)
 			{

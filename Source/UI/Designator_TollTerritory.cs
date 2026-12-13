@@ -8,6 +8,7 @@ namespace RimToll.UI
 	{
 		private readonly Building_TollBooth post;
 		private readonly int layer;
+		private readonly int code;
 		private readonly bool add;
 
 		public Building_TollBooth Post => post;
@@ -16,14 +17,25 @@ namespace RimToll.UI
 
 		public override DrawStyleCategoryDef DrawStyleCategory => DrawStyleCategoryDefOf.Areas;
 
-		public Designator_TollTerritory(Building_TollBooth post, int layer, bool add)
+		public Designator_TollTerritory(Building_TollBooth post, int layer, int code, bool add)
 		{
 			this.post = post;
 			this.layer = layer;
+			this.code = code;
 			this.add = add;
-			string key = "RimToll.Tool" + (layer == Building_TollBooth.LayerWays ? "Ways" : "Stop") + (add ? "Add" : "Erase");
-			defaultLabel = key.Translate();
-			defaultDesc = (key + "Desc").Translate();
+			if (layer == Building_TollBooth.LayerWays && add)
+			{
+				string key = Building_TollBooth.CodeIsExit(code) ? "RimToll.ToolWayOutAdd" : "RimToll.ToolWayInAdd";
+				int route = Building_TollBooth.RouteOfCode(code);
+				defaultLabel = key.Translate(route);
+				defaultDesc = (key + "Desc").Translate(route);
+			}
+			else
+			{
+				string key = "RimToll.Tool" + (layer == Building_TollBooth.LayerWays ? "Ways" : "Stop") + (add ? "Add" : "Erase");
+				defaultLabel = key.Translate();
+				defaultDesc = (key + "Desc").Translate();
+			}
 			icon = (add ? RimTollTex.Territory : RimTollTex.TerritoryErase) ?? TexCommand.ForbidOff;
 			soundDragSustain = add ? SoundDefOf.Designate_DragAreaAdd : SoundDefOf.Designate_DragAreaDelete;
 			soundDragChanged = null;
@@ -36,12 +48,12 @@ namespace RimToll.UI
 		public override AcceptanceReport CanDesignateCell(IntVec3 c)
 		{
 			if (!PostValid || !post.CanPaint(layer, c)) return false;
-			return post.In(layer, c) != add;
+			return post.Marked(layer, add ? code : 0, c) != add;
 		}
 
 		public override void DesignateSingleCell(IntVec3 c)
 		{
-			post.Paint(layer, c, add);
+			post.Paint(layer, code, c, add);
 		}
 
 		public override void SelectedUpdate()
@@ -57,7 +69,7 @@ namespace RimToll.UI
 
 		public override bool GroupsWith(Gizmo other)
 		{
-			return other is Designator_TollTerritory tool && tool.post == post && tool.layer == layer && tool.add == add;
+			return other is Designator_TollTerritory tool && tool.post == post && tool.layer == layer && tool.code == code && tool.add == add;
 		}
 	}
 }
