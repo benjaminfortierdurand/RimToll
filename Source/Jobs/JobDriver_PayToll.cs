@@ -28,7 +28,9 @@ namespace RimToll.Jobs
 				defaultDuration = CountDuration,
 				handlingFacing = true,
 			};
-			count.tickAction = () => pawn.rotationTracker.FaceTarget(Booth);
+			count.tickAction = () => pawn.rotationTracker.FaceTarget(pawn.Position == Booth.Position
+				? new LocalTargetInfo(pawn.Position + IntVec3.South)
+				: new LocalTargetInfo(Booth));
 			count.WithProgressBarToilDelay(TargetIndex.A);
 			yield return count;
 			var drop = new Toil { defaultCompleteMode = ToilCompleteMode.Instant };

@@ -38,8 +38,7 @@ namespace RimToll.UI
 			{
 				TollCase c = GameComponent_TollState.Instance?.GetCase(caseId);
 				int n = c == null ? 0 : Notes(c).Length;
-				float lineup = GameComponent_TollState.Instance?.Wanted != null ? LineupH : 0f;
-				return new Vector2(600f, 570f + lineup + (n > 0 ? n * NoteLineH + 8f : 0f));
+				return new Vector2(600f, 570f + LineupH + (n > 0 ? n * NoteLineH + 8f : 0f));
 			}
 		}
 
@@ -114,9 +113,8 @@ namespace RimToll.UI
 			float toolsH = 62f;
 			string[] lines = Notes(c);
 			float notesH = lines.Length > 0 ? lines.Length * NoteLineH + 8f : 0f;
-			float lineupH = comp.Wanted != null ? LineupH : 0f;
 			Rect sheet = new Rect(inRect.x + 12f, inRect.y + 22f, inRect.width - 24f,
-				inRect.height - toolsH - buttonsH - notesH - lineupH - 52f);
+				inRect.height - toolsH - buttonsH - notesH - LineupH - 52f);
 
 			Text.Font = GameFont.Tiny;
 			Rect look = new Rect(inRect.x + 12f, inRect.y, 150f, 18f);
@@ -167,11 +165,8 @@ namespace RimToll.UI
 				Text.Font = GameFont.Small;
 			}
 
-			if (lineupH > 0f)
-			{
-				DrawLineup(new Rect(inRect.x + 18f, sheet.yMax + 12f + notesH, inRect.width - 36f, lineupH), c);
-			}
-			Rect tools = new Rect(inRect.x, sheet.yMax + 12f + notesH + lineupH, inRect.width, toolsH);
+			DrawLineup(new Rect(inRect.x + 18f, sheet.yMax + 12f + notesH, inRect.width - 36f, LineupH), c, comp.Wanted != null);
+			Rect tools = new Rect(inRect.x, sheet.yMax + 12f + notesH + LineupH, inRect.width, toolsH);
 			DrawStampTools(tools);
 			if (c.verdict != 0)
 			{
@@ -180,13 +175,18 @@ namespace RimToll.UI
 			HandleStampInput(sheet, c);
 		}
 
-		private void DrawLineup(Rect area, TollCase c)
+		private void DrawLineup(Rect area, TollCase c, bool wholeGroup)
 		{
-			List<Pawn> group = TollUtility.Humans(c.lord);
+			List<Pawn> group = wholeGroup ? TollUtility.Humans(c.lord) : new List<Pawn>();
+			if (c.payer != null && !c.payer.Destroyed)
+			{
+				group.Remove(c.payer);
+				group.Insert(0, c.payer);
+			}
 			if (group.Count == 0) return;
 			Text.Font = GameFont.Tiny;
 			GUI.color = NoteInk;
-			Widgets.Label(new Rect(area.x, area.y, area.width, 18f), "RimToll.WindowLineup".Translate());
+			Widgets.Label(new Rect(area.x, area.y, area.width, 18f), (wholeGroup ? "RimToll.WindowLineup" : "RimToll.WindowBearer").Translate());
 			GUI.color = Color.white;
 			float size = Mathf.Min(LineupFace, (area.width - (group.Count - 1) * 6f) / group.Count);
 			float x = area.x;

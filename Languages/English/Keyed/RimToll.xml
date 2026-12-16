@@ -121,7 +121,8 @@
   <RimToll.WantedRewardValue>{0} silver, paid at your toll post</RimToll.WantedRewardValue>
   <RimToll.WantedFooter>Travels under another name, in another faction's group, and never holds the papers. At the toll window, the faces of the group are lined up under the pass. If this one is among them: denial stamp, then Wanted fugitive.</RimToll.WantedFooter>
   <RimToll.WindowWantedHint>Wanted notice in force. The person wanted never holds the papers: check the faces below.</RimToll.WindowWantedHint>
-  <RimToll.WindowLineup>The group, bare-headed. Compare with the wanted notice.</RimToll.WindowLineup>
+  <RimToll.WindowLineup>The group, bare-headed, the bearer first. Compare with the wanted notice.</RimToll.WindowLineup>
+  <RimToll.WindowBearer>The bearer, bare-headed. Compare with the likeness on the pass.</RimToll.WindowBearer>
   <RimToll.WindowWantedNotice>Wanted notice</RimToll.WindowWantedNotice>
   <RimToll.WindowWantedNoticeTip>Open the wanted notice from {0} next to the papers. Both windows can be dragged.</RimToll.WindowWantedNoticeTip>
   <RimToll.PassWanted>Wanted fugitive</RimToll.PassWanted>

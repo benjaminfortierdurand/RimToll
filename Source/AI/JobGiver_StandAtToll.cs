@@ -20,6 +20,7 @@ namespace RimToll.AI
 			{
 				Job wait = JobMaker.MakeJob(JobDefOf.Wait);
 				wait.expiryInterval = 400;
+				wait.overrideFacing = Rot4.South;
 				return wait;
 			}
 			Job job = JobMaker.MakeJob(JobDefOf.Goto, cell);
